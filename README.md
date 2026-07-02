@@ -162,6 +162,7 @@ yarn test:run
 - Keep forms typed with React Hook Form and validated with Zod schemas.
 - Keep explanatory copy, warnings, and scholarly-review notes in module constants where practical.
 - Avoid hard-coding rulings deep inside UI components.
+- **Theme Support:** The app must strictly respect the device's dark/light mode preferences. When developing a feature, ensure it works in both modes by exclusively using NativeWind semantic theme tokens.
 - Add tests for any ruling-sensitive calculation or eligibility flow.
 - Treat outputs as guidance unless reviewed and approved by qualified scholars.
 

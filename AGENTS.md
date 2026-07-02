@@ -160,6 +160,7 @@ Use NativeWind token classes where practical:
 Prefer:
 
 - mobile-first layouts
+- responsive dark/light mode support using theme tokens
 - clear hierarchy
 - generous spacing
 - 48px minimum touch targets
