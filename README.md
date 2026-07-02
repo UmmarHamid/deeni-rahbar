@@ -1,0 +1,179 @@
+# Deeni Rahbar
+
+Deeni Rahbar is a mobile-first Islamic utility app built with Expo and React Native. The goal is to grow the product gradually as a modular app, where each Islamic utility such as Qasr, Qurbani, Zakat, Warasat, Ramadan, Qadha, Calendar, and Adhkar can be developed, tested, and maintained independently.
+
+## Tech Stack
+
+- **Runtime:** Expo SDK 57, React Native 0.86, React 19
+- **Routing:** Expo Router
+- **Language:** TypeScript
+- **Package manager:** Yarn v4
+- **Styling:** NativeWind, Tailwind CSS
+- **Forms:** React Hook Form
+- **Validation:** Zod
+- **Server state:** TanStack Query
+- **Local state:** Zustand
+- **Persistence:** AsyncStorage
+- **Icons:** Lucide React Native
+- **Logic tests:** Vitest
+- **Component tests:** Jest, jest-expo, React Native Testing Library
+- **Linting/formatting:** ESLint, Prettier
+
+See [TECHNICAL_STACK_BLUEPRINT.md](./TECHNICAL_STACK_BLUEPRINT.md) for the current architecture and infrastructure blueprint.
+See [DESIGN.md](./DESIGN.md) for the design system and Stitch prompting context.
+See [AGENTS.md](./AGENTS.md) and [AI_TOOL_MIGRATION_GUIDE.md](./AI_TOOL_MIGRATION_GUIDE.md) for AI coding-agent and design-tool workflows.
+
+## Prerequisites
+
+Install the following before working on the app:
+
+- Node.js LTS. Node 22 is recommended.
+- Corepack, usually included with recent Node versions.
+- Expo Go on your Android or iOS device for quick physical-device testing.
+- Android Studio only if you want to run an Android emulator or create native Android builds.
+- Xcode only if you want to run an iOS simulator or create native iOS builds. Xcode requires macOS.
+
+Enable Yarn through Corepack:
+
+```bash
+corepack enable
+```
+
+## Setup
+
+Install dependencies:
+
+```bash
+yarn install
+```
+
+This repo uses Yarn v4 with `node_modules` linking. Prefer Yarn commands instead of npm commands so the lockfile stays consistent.
+
+## Running The App
+
+Start the Expo development server:
+
+```bash
+yarn start
+```
+
+Run directly for a platform:
+
+```bash
+yarn android
+yarn ios
+yarn web
+```
+
+The app is mobile-first. Web is supported through Expo/Metro, but mobile behavior should be treated as the main development target.
+
+## Testing On A Real Device
+
+1. Install **Expo Go** from the Google Play Store or Apple App Store.
+2. Connect your phone and development machine to the same Wi-Fi network.
+3. Start the app:
+
+```bash
+yarn start
+```
+
+4. Scan the QR code shown by Expo.
+5. The app should open inside Expo Go.
+
+If the local network connection does not work, use tunnel mode:
+
+```bash
+yarn expo start --tunnel
+```
+
+Expo may ask to install tunnel support the first time. Accept the prompt if needed.
+
+Expo Go is enough for the current stack. If future modules require custom native code that Expo Go does not include, use an Expo development build instead.
+
+## Project Structure
+
+```text
+src/
+  app/          Expo Router app routes and navigation shells
+  components/   Global reusable UI components
+  modules/      Feature modules grouped by product area
+  providers/    App-level providers such as React Query and safe area
+  queries/      Shared query client and query key helpers
+  state/        Global Zustand stores
+  styles/       NativeWind global CSS
+  theme/        Global design tokens and navigation themes
+  types/        Shared TypeScript types
+  utils/        Shared utility functions
+```
+
+Each feature module should own its local concerns:
+
+```text
+src/modules/qasr/
+  api/          Module API adapters
+  components/   Module-only reusable components, when needed
+  constants/    Module copy and constants
+  engine/       Pure business logic
+  forms/        Module forms and form tests
+  queries/      Module query hooks
+  schemas/      Zod schemas
+  screens/      Module screens
+  state/        Module-local Zustand state
+  types/        Module-local TypeScript types
+  utils/        Module-local utility functions
+```
+
+Keep reusable code global only when at least two modules need it. Otherwise, keep it inside the module that owns it.
+
+## Development Commands
+
+```bash
+yarn start            # Start Expo
+yarn android          # Start Expo and open Android target
+yarn ios              # Start Expo and open iOS target
+yarn web              # Start Expo web target
+yarn lint             # Run ESLint
+yarn lint:fix         # Run ESLint with auto-fixes
+yarn format           # Format files with Prettier
+yarn typecheck        # Run TypeScript checks
+yarn test:logic       # Run Vitest logic tests
+yarn test:components  # Run React Native component tests
+yarn test:run         # Run logic and component tests
+```
+
+## Testing Strategy
+
+Use two test layers:
+
+- **Business logic tests:** Put pure calculation/ruling helper tests in `engine/*.test.ts` and run them with Vitest.
+- **Component tests:** Put React Native UI tests in `*.component.test.tsx` and run them with Jest + React Native Testing Library.
+
+Before committing, run:
+
+```bash
+yarn typecheck
+yarn lint
+yarn test:run
+```
+
+## Module Guidelines
+
+- Keep Islamic calculation logic pure and testable inside `engine/`.
+- Keep forms typed with React Hook Form and validated with Zod schemas.
+- Keep explanatory copy, warnings, and scholarly-review notes in module constants where practical.
+- Avoid hard-coding rulings deep inside UI components.
+- Add tests for any ruling-sensitive calculation or eligibility flow.
+- Treat outputs as guidance unless reviewed and approved by qualified scholars.
+
+## Notes For Future Backend Work
+
+The current app can run without a backend for local calculators and eligibility helpers. Add backend services only when a feature needs one, such as:
+
+- user accounts
+- saved calculations
+- scholar-reviewed content management
+- notifications
+- audit logs
+- server-side integrations
+
+Until then, prefer local-first modules with pure logic, local state, and carefully tested calculation engines.

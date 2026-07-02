@@ -1,0 +1,8 @@
+.expo/*
+dist/*
+node_modules/*
+package-lock.json
+# .prettierignore additions
+eslint.config.js
+metro.config.js
+babel.config.js
