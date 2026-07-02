@@ -54,6 +54,7 @@
     "vitest": "^4.1.9"
   },
   "scripts": {
+    "eas-build-pre-install": "corepack enable",
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
