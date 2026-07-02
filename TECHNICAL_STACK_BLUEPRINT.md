@@ -549,7 +549,11 @@ Expo Go is enough for the current app. If custom native modules are added later,
 
 ### Current State
 
-CI/CD is not configured yet.
+CI/CD is fully configured using **GitHub Actions** and **Expo Application Services (EAS)**.
+- `eas.json` defines `development`, `preview`, and `production` profiles.
+- Automated PR checks run `yarn typecheck`, `yarn lint`, and `yarn test:run`.
+- Merging to `main` auto-deploys OTA updates to the `preview` channel via EAS.
+- Production OTA updates are manually dispatched.
 
 ### Recommended Source Control Flow
 
@@ -713,7 +717,7 @@ Public Web:
 Not implemented yet; Next.js recommended later
 
 CI/CD:
-Not implemented yet; GitHub Actions + Expo EAS recommended later
+GitHub Actions + Expo EAS (OTA Updates enabled for Preview and Production)
 ```
 
 ## Updated Build Plan
@@ -779,7 +783,7 @@ Status: planned.
 
 ### Phase 6: Production Delivery
 
-Status: planned.
+Status: in progress (CI/CD foundation set up).
 
 - GitHub Actions
 - EAS Build

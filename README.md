@@ -165,6 +165,22 @@ yarn test:run
 - Add tests for any ruling-sensitive calculation or eligibility flow.
 - Treat outputs as guidance unless reviewed and approved by qualified scholars.
 
+## Deployment & CI/CD
+
+The app uses **Expo Application Services (EAS)** for deployments and **GitHub Actions** for CI/CD.
+
+### CI/CD Pipelines
+- **PR Checks (`pr-checks.yml`)**: Runs typechecks, linting, and tests on all Pull Requests to `main`.
+- **Preview Deployment (`deploy-preview.yml`)**: Pushes an Over-The-Air (OTA) update via `eas update` to the `preview` channel whenever code is merged to `main`.
+- **Production Deployment (`deploy-production.yml`)**: Manual workflow to push OTA updates to the `production` channel.
+
+### Manual Builds (When Native Code Changes)
+To build a standalone preview app (required only when adding new native modules or upgrading Expo SDK):
+```bash
+eas build --platform android --profile preview
+eas build --platform ios --profile preview
+```
+
 ## Notes For Future Backend Work
 
 The current app can run without a backend for local calculators and eligibility helpers. Add backend services only when a feature needs one, such as:
