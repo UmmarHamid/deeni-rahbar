@@ -3808,6 +3808,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"arg@npm:^4.1.0":
+  version: 4.1.3
+  resolution: "arg@npm:4.1.3"
+  checksum: 10c0/070ff801a9d236a6caa647507bdcc7034530604844d64408149a26b9e87c2f97650055c0f049abd1efc024b334635c01f29e0b632b371ac3f26130f4cf65997a
+  languageName: node
+  linkType: hard
+
 "arg@npm:^5.0.2":
   version: 5.0.2
   resolution: "arg@npm:5.0.2"
@@ -5023,6 +5030,7 @@ __metadata:
     expo-splash-screen: "npm:~57.0.1"
     expo-status-bar: "npm:~57.0.0"
     expo-symbols: "npm:~57.0.0"
+    expo-updates: "npm:~57.0.5"
     expo-web-browser: "npm:~57.0.0"
     jest: "npm:^29.7.0"
     jest-expo: "npm:^57.0.0"
@@ -5952,6 +5960,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-eas-client@npm:~57.0.0":
+  version: 57.0.0
+  resolution: "expo-eas-client@npm:57.0.0"
+  checksum: 10c0/d8923ac7018dcdcf9a7d1e1ac3b5b97e124f0cb803d4e96ab9d65614df8196589012755d8a3e407e5a1a79b98f8d77d2249e59c57e065ae30901b9e8e8394ec4
+  languageName: node
+  linkType: hard
+
 "expo-file-system@npm:~57.0.0":
   version: 57.0.0
   resolution: "expo-file-system@npm:57.0.0"
@@ -5986,6 +6001,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-json-utils@npm:~57.0.0":
+  version: 57.0.0
+  resolution: "expo-json-utils@npm:57.0.0"
+  checksum: 10c0/e60c68efffa5617005c3e0dcf1f1bd2f0c94805c1447464f1c73641c7dcdfe3ae51cff3212a10d5070e84d85abe53a8ee024e6556f1b6bf0244088b42025b707
+  languageName: node
+  linkType: hard
+
 "expo-keep-awake@npm:~57.0.0":
   version: 57.0.0
   resolution: "expo-keep-awake@npm:57.0.0"
@@ -6006,6 +6028,17 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/df4e58f9d5d4eaef34885152f8a815096fb048cad0073da02ec073655fcfbb4bd6e8703cc70ebcf9afbc5813529e4040273f3bc639f902bf068883aa71dde1c1
+  languageName: node
+  linkType: hard
+
+"expo-manifests@npm:~57.0.0":
+  version: 57.0.0
+  resolution: "expo-manifests@npm:57.0.0"
+  dependencies:
+    expo-json-utils: "npm:~57.0.0"
+  peerDependencies:
+    expo: "*"
+  checksum: 10c0/0084d3c82b1bbc9a86d5a8bec1725aacf58cfa4c5ac5ac3b3f70d100c3dc29af758e42e31c71776d1dfd7abbfafdd503cd9a19d2a9774b4000575d8408495d3d
   languageName: node
   linkType: hard
 
@@ -6147,6 +6180,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-structured-headers@npm:~57.0.0":
+  version: 57.0.0
+  resolution: "expo-structured-headers@npm:57.0.0"
+  checksum: 10c0/e4f8f0adea4039cd2827e3d7454fff760c0da726fbb3f82535e0c615ae06d7d5dd27d5b5b147328b674f55c1fd9a9370b63ce4a4830379a3bfd7038d12121076
+  languageName: node
+  linkType: hard
+
 "expo-symbols@npm:^57.0.0, expo-symbols@npm:~57.0.0":
   version: 57.0.0
   resolution: "expo-symbols@npm:57.0.0"
@@ -6159,6 +6199,48 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/a8e8434dbd52d1c8261aabf5a53ffc867f546790e3cf691a6395f0435fd950f8f69622a4d173c606d6ff60b1b38bd6e755a2a85c873d17b5cddaf98bca58cb4a
+  languageName: node
+  linkType: hard
+
+"expo-updates-interface@npm:~57.0.0":
+  version: 57.0.0
+  resolution: "expo-updates-interface@npm:57.0.0"
+  peerDependencies:
+    expo: "*"
+  checksum: 10c0/54edb9a2f596c3bc1dc7b69d55070861ef70725c6732973ef5c44df1df22b337e0be78f7ef157bb1ba3c5bde1e554472e9a45508760f65f1a573f0b4f8db5dc3
+  languageName: node
+  linkType: hard
+
+"expo-updates@npm:~57.0.5":
+  version: 57.0.5
+  resolution: "expo-updates@npm:57.0.5"
+  dependencies:
+    "@expo/code-signing-certificates": "npm:^0.0.6"
+    "@expo/plist": "npm:^0.8.0"
+    "@expo/spawn-async": "npm:^1.8.0"
+    arg: "npm:^4.1.0"
+    chalk: "npm:^4.1.2"
+    debug: "npm:^4.3.4"
+    expo-eas-client: "npm:~57.0.0"
+    expo-manifests: "npm:~57.0.0"
+    expo-structured-headers: "npm:~57.0.0"
+    expo-updates-interface: "npm:~57.0.0"
+    getenv: "npm:^2.0.0"
+    glob: "npm:^13.0.0"
+    ignore: "npm:^5.3.1"
+    nullthrows: "npm:^1.1.1"
+    resolve-from: "npm:^5.0.0"
+  peerDependencies:
+    expo: "*"
+    expo-dev-client: "*"
+    react: "*"
+    react-native: "*"
+  peerDependenciesMeta:
+    expo-dev-client:
+      optional: true
+  bin:
+    expo-updates: bin/cli.js
+  checksum: 10c0/98f02490ea7447c4dd4ef75f3052aaa72156adb39cc46cc4c141987632e0c0c6c0c02f830b06da4e505ed91b949aa6784adbcc3373adf029d8a8905a5804a1d8
   languageName: node
   linkType: hard
 

@@ -38,6 +38,19 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "cc467062-589c-44a0-9f13-1ab43ecb8b52"
+      }
+    },
+    "owner": "uk34",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/cc467062-589c-44a0-9f13-1ab43ecb8b52"
     }
   }
 }
