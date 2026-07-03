@@ -550,6 +550,7 @@ Expo Go is enough for the current app. If custom native modules are added later,
 ### Current State
 
 CI/CD is fully configured using **GitHub Actions** and **Expo Application Services (EAS)**.
+
 - `eas.json` defines `development`, `preview`, and `production` profiles.
 - Automated PR checks run `yarn typecheck`, `yarn lint`, and `yarn test:run`.
 - Merging to `main` auto-deploys OTA updates to the `preview` channel via EAS.

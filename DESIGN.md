@@ -144,6 +144,7 @@ Use a floating bottom navigation style:
 ## Component Rules
 
 Theme Responsiveness:
+
 - Every feature and UI component must respect the device theme (dark mode and light mode).
 - Both versions must be supported and implemented using semantic NativeWind tokens (e.g., `bg-surface`, `text-primary`). Do not hardcode colors.
 

@@ -5025,6 +5025,7 @@ __metadata:
     expo: "npm:~57.0.1"
     expo-constants: "npm:~57.0.2"
     expo-font: "npm:~57.0.0"
+    expo-linear-gradient: "npm:^57.0.0"
     expo-linking: "npm:~57.0.1"
     expo-router: "npm:~57.0.2"
     expo-splash-screen: "npm:~57.0.1"
@@ -6015,6 +6016,17 @@ __metadata:
     expo: "*"
     react: "*"
   checksum: 10c0/d02bd9f75b74dde9a4ed42b2ecc5b3947f54135bb1f01461d442e9fc06dc96d995b4ae74bcab1fbe21931ee9d0ec2f9b364bc4a045ebbf729ade0b88c3f6bf5f
+  languageName: node
+  linkType: hard
+
+"expo-linear-gradient@npm:^57.0.0":
+  version: 57.0.0
+  resolution: "expo-linear-gradient@npm:57.0.0"
+  peerDependencies:
+    expo: "*"
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/76c8d9219e3ca91459093319735875289dd869d6ecf72032db002dbf8dc4f3859c0ec54ba670f1af8c4f2d913da1497a74e2125ac957297b3e3794e850d54a1a
   languageName: node
   linkType: hard
 
