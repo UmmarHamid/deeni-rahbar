@@ -1,14 +1,6 @@
 import { Link } from 'expo-router';
-import {
-  Bell,
-  Calculator,
-  Compass,
-  HandHeart,
-  Scale,
-  Sparkles,
-  UserCircle,
-} from 'lucide-react-native';
-import { Pressable, Text, View } from 'react-native';
+import { Calculator, Compass, HandHeart, Scale, Search, UserCircle } from 'lucide-react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Screen } from '@/components/Screen';
@@ -48,23 +40,22 @@ function SoftModuleCard({ title, subtitle, icon: Icon, href }: ModuleCardProps) 
             animatedStyle,
             {
               backgroundColor: tokens.colors.light.bgSurface,
-              borderColor: tokens.colors.light.borderDefault,
-              borderWidth: 1,
-              borderRadius: tokens.radius.xl,
-              padding: tokens.spacing.lg,
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 12,
-              ...tokens.elevation.level2.native,
+              borderRadius: 20,
+              padding: tokens.spacing.md,
+              alignItems: 'flex-start',
+              gap: tokens.spacing.md,
+              ...tokens.elevation.level1.native,
             },
           ]}
         >
-          <View className="h-12 w-12 items-center justify-center rounded-full bg-main">
+          <View className="h-12 w-12 items-center justify-center rounded-full bg-[#EAF2F2]">
             <Icon color={tokens.colors.primary.deepTeal} size={24} />
           </View>
-          <View className="items-center">
-            <Text className="text-h3 font-bold text-content-primary">{title}</Text>
-            <Text className="text-small text-content-secondary">({subtitle})</Text>
+          <View>
+            <Text className="text-[18px] font-semibold text-content-primary mb-1">{title}</Text>
+            <Text className="text-small text-content-secondary" numberOfLines={2}>
+              {subtitle}
+            </Text>
           </View>
         </Animated.View>
       </Pressable>
@@ -75,61 +66,55 @@ function SoftModuleCard({ title, subtitle, icon: Icon, href }: ModuleCardProps) 
 export function HomeScreen() {
   return (
     <Screen>
-      <View className="gap-8">
+      <View className="gap-6 pt-2">
         {/* Header */}
-        <View className="flex-row items-center justify-between pt-4">
-          <View className="flex-row items-center gap-3">
-            <View className="h-12 w-12 items-center justify-center rounded-full border border-line bg-surface">
-              <UserCircle color={tokens.colors.primary.deepTeal} size={24} />
-            </View>
-            <Text className="text-h2 font-bold text-primary-deep-teal">Noor</Text>
+        <View className="flex-row items-center gap-3">
+          <View className="h-10 w-10 items-center justify-center rounded-full border border-line bg-surface overflow-hidden">
+            <UserCircle color={tokens.colors.primary.deepTeal} size={24} />
           </View>
-          <Pressable className="h-10 w-10 items-center justify-center rounded-full">
-            <Bell color={tokens.colors.primary.deepTeal} size={24} />
-          </Pressable>
+          <Text className="text-h2 font-bold text-primary-deep-teal tracking-tight">
+            Deeni Rehbar
+          </Text>
         </View>
 
-        {/* Greeting */}
-        <View className="gap-1">
-          <Text className="text-h1 font-bold text-primary-deep-teal">Assalamu Alaikum, User</Text>
-          <Text className="text-body text-content-secondary">
-            Which utility would you like to use today?
-          </Text>
+        {/* Search Bar */}
+        <View className="relative w-full">
+          <View className="absolute inset-y-0 left-0 pl-4 z-10 items-center justify-center pointer-events-none">
+            <Search color={tokens.colors.light.textSecondary} size={20} />
+          </View>
+          <TextInput
+            className="w-full h-14 pl-12 pr-4 bg-surface-variant border border-line rounded-xl text-body text-content-primary"
+            placeholder="Search features, Duas, etc."
+            placeholderTextColor={tokens.colors.light.textSecondary}
+          />
         </View>
 
         {/* Modules Grid */}
         <View className="flex-row flex-wrap justify-between">
-          <SoftModuleCard title="Qasr" subtitle="Travel" icon={Compass} href="/qasr" />
-          <SoftModuleCard title="Zakat" subtitle="Calculator" icon={Calculator} href="/zakat" />
-          <SoftModuleCard title="Warasat" subtitle="Inheritance" icon={Scale} href="/warasat" />
-          <SoftModuleCard title="Qurbani" subtitle="Services" icon={HandHeart} href="/qurbani" />
-        </View>
-
-        {/* Verse of the Day */}
-        <View
-          style={{
-            backgroundColor: '#F4F7F5', // Very soft sage tint
-            borderColor: '#E6EFE8',
-            borderWidth: 1,
-            borderRadius: tokens.radius.xl,
-            padding: tokens.spacing.xl,
-            gap: 16,
-            ...tokens.elevation.level1.native,
-          }}
-        >
-          <View className="flex-row items-center gap-2">
-            <Sparkles color={tokens.colors.primary.sageGreen} size={18} />
-            <Text
-              style={{ color: tokens.colors.primary.sageGreen }}
-              className="text-caption font-bold uppercase tracking-widest"
-            >
-              Verse of the day
-            </Text>
-          </View>
-          <Text className="text-h3 italic leading-relaxed text-content-primary">
-            "So remember Me; I will remember you. And be grateful to Me and do not deny Me."
-          </Text>
-          <Text className="text-body text-content-secondary">— Quran 2:152</Text>
+          <SoftModuleCard
+            title="Qasr Prayer"
+            subtitle="Check eligibility for shortened prayers"
+            icon={Compass}
+            href="/qasr"
+          />
+          <SoftModuleCard
+            title="Zakat Calculator"
+            subtitle="Calculate your wealth & Zakat"
+            icon={Calculator}
+            href="/zakat"
+          />
+          <SoftModuleCard
+            title="Qurbani Guide"
+            subtitle="Complete guide for sacrifice"
+            icon={HandHeart}
+            href="/qurbani"
+          />
+          <SoftModuleCard
+            title="Warasat Calc"
+            subtitle="Inheritance share calculator"
+            icon={Scale}
+            href="/warasat"
+          />
         </View>
       </View>
     </Screen>
