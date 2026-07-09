@@ -1,6 +1,6 @@
 import { Link, Slot, usePathname } from 'expo-router';
 import { Home, Settings } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { tokens } from '@/theme';
@@ -25,11 +25,18 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={styles.shell}>
+    <View className="min-h-full flex-1 bg-main">
       <Slot />
 
-      <View style={[styles.tabBarContainer, { paddingBottom: Math.max(insets.bottom, 24) }]}>
-        <View style={styles.tabBar}>
+      <View
+        className="absolute bottom-0 left-0 right-0 z-[300] items-center"
+        style={{ paddingBottom: Math.max(insets.bottom, 24) }}
+        pointerEvents="box-none"
+      >
+        <View
+          className="h-16 w-[65%] min-w-[240px] flex-row items-center justify-between rounded-full border border-line bg-surface px-2"
+          style={tokens.elevation.level3.native}
+        >
           {tabs.map(tab => {
             const isActive = tab.match(pathname);
             const color = isActive
@@ -39,10 +46,14 @@ export default function TabLayout() {
 
             return (
               <Link key={tab.href} href={tab.href} asChild>
-                <Pressable style={styles.tabButton}>
-                  <View style={[styles.iconContainer, isActive && styles.activeIconContainer]}>
-                    <Icon color={color} size={20} />
-                    <Text style={[styles.tabLabel, { color }]}>{tab.label}</Text>
+                <Pressable className="h-full flex-1 items-center justify-center">
+                  <View
+                    className={`flex-col items-center justify-center gap-1 rounded-full px-6 py-1.5 `}
+                  >
+                    <Icon color={color} size={20} fontWeight={'600'} />
+                    <Text className="text-[10px] font-semibold" style={{ color }}>
+                      {tab.label}
+                    </Text>
                   </View>
                 </Pressable>
               </Link>
@@ -53,56 +64,3 @@ export default function TabLayout() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  shell: {
-    flex: 1,
-    minHeight: '100%',
-    backgroundColor: tokens.colors.light.bgMain,
-  },
-  tabBarContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    pointerEvents: 'box-none',
-    zIndex: tokens.zIndex.navigation,
-  },
-  tabBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '65%',
-    minWidth: 240,
-    height: 64,
-    borderWidth: 1,
-    borderColor: tokens.colors.light.borderDefault,
-    borderRadius: 9999,
-    backgroundColor: tokens.colors.light.bgSurface,
-    paddingHorizontal: 8,
-    ...tokens.elevation.level3.native,
-  },
-  tabButton: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100%',
-  },
-  iconContainer: {
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 24,
-    borderRadius: 9999,
-    gap: 4,
-  },
-  activeIconContainer: {
-    backgroundColor: '#E8F0E9', // Soft tint of sage green for active state
-  },
-  tabLabel: {
-    fontSize: 10,
-    fontWeight: '600',
-  },
-});

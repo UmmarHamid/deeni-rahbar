@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   FadeOut,
@@ -67,20 +67,19 @@ const styles = StyleSheet.create({
   content: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 32,
+    gap: 48,
   },
   title: {
     fontFamily: 'SpaceMono',
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#F5F7FA', // Always use light text on this dark background
+    color: tokens.colors.light.bgMain,
     letterSpacing: 1.5,
   },
   loadingIndicator: {
-    width: 60,
-    height: 3,
+    width: 80,
+    height: 4,
     backgroundColor: tokens.colors.accent.saffronGold,
     borderRadius: 2,
-    marginTop: 40,
   },
 });

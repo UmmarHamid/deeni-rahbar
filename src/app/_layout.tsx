@@ -1,14 +1,14 @@
+import '@/styles/global.css';
 import { useFonts } from 'expo-font';
 import { Slot, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { useColorScheme, View } from 'react-native';
-import '@/styles/global.css';
 import 'react-native-reanimated';
 
+import { AnimatedSplashScreen } from '@/components/AnimatedSplashScreen';
 import { AppProviders } from '@/providers/AppProviders';
 import { navigationThemes } from '@/theme';
-import { AnimatedSplashScreen } from '@/components/AnimatedSplashScreen';
 
 export {
   // Catch any errors thrown by the Layout component.

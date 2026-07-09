@@ -47,8 +47,10 @@
     "eslint-config-expo": "^57.0.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.6",
+    "husky": "^9.1.7",
     "jest": "^29.7.0",
     "jest-expo": "^57.0.0",
+    "lint-staged": "^17.0.8",
     "prettier": "^3.9.4",
     "react-test-renderer": "19.2.3",
     "test-renderer": "^1.2.0",
@@ -68,8 +70,18 @@
     "test": "yarn test:run",
     "test:components": "jest",
     "test:logic": "vitest run",
-    "test:run": "yarn test:logic && yarn test:components"
+    "test:run": "yarn test:logic && yarn test:components",
+    "prepare": "husky"
   },
   "private": true,
-  "packageManager": "yarn@4.17.0"
+  "packageManager": "yarn@4.17.0",
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml,css}": [
+      "prettier --write"
+    ]
+  }
 }
