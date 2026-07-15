@@ -11,7 +11,7 @@ import {
   Moon,
   Sun,
   Sunrise,
-  Sunset,
+  Sunset
 } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -177,31 +177,22 @@ export function QasrResultScreen() {
         </View>
 
         {/* Explanation Card */}
-        <Pressable className="flex-row gap-2 items-start bg-surface p-4 rounded-xl shadow-1 border border-line">
-          {/* Info Icon */}
-          <View className="w-10 h-10 bg-surface-variant rounded-full items-center justify-center mr-4 shrink-0">
-            <Info size={24} className="text-content-secondary" />
-          </View>
+        <Pressable className="flex-row items-center justify-between bg-surface p-4 rounded-xl shadow-1 border border-line">
+          <View className="flex-row gap-4 flex-1 pr-6">
+            <View className="w-10 h-10 bg-surface-variant rounded-full items-center justify-center shrink-0">
+              <Info size={24} className="text-content-secondary" />
+            </View>
+            <View>
+              <Text className="font-bold text-content-primary mb-1">Why this result?
+                <ChevronDown size={20} className="text-content-secondary -rotate-90" />
 
-          {/* Content */}
-          <View className="flex-1">
-            {/* Title + Chevron */}
-            <View className="flex-row items-center justify-between mb-1">
-              <Text className="font-bold text-content-primary">
-                Why this result?
               </Text>
 
-              <ChevronDown
-                size={20}
-                className="text-content-secondary -rotate-90"
-              />
+              <Text className="text-[12px] text-content-secondary leading-relaxed">
+                Your journey exceeds the minimum travel distance and your intended stay is within
+                the allowed limit according to the Shafi'i school of thought.
+              </Text>
             </View>
-
-            {/* Description */}
-            <Text className="text-[12px] text-content-secondary leading-relaxed">
-              Your journey exceeds the minimum travel distance and your intended stay is
-              within the allowed limit according to the Shafi'i school of thought.
-            </Text>
           </View>
         </Pressable>
 
@@ -216,6 +207,6 @@ export function QasrResultScreen() {
           </Pressable>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeAreaView >
   );
 }
