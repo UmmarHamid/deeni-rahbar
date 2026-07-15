@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, Switch, Text, TextInput, View } from 'react-native';
 
-import { estimateQasrEligibility } from '../engine/qasr.engine';
 import {
   QasrEligibilityFormValues,
   QasrEligibilityInput,
@@ -19,11 +18,7 @@ const defaultValues: QasrEligibilityFormValues = {
 
 export function QasrEligibilityForm() {
   const router = useRouter();
-  const {
-    control,
-    formState: { errors },
-    handleSubmit,
-  } = useForm<QasrEligibilityFormValues, unknown, QasrEligibilityInput>({
+  const { control } = useForm<QasrEligibilityFormValues, unknown, QasrEligibilityInput>({
     defaultValues,
     resolver: zodResolver(qasrEligibilitySchema),
   });
