@@ -3,12 +3,12 @@ import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { LocationSelector } from './LocationSelector';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useLocationSearch } from '../queries/useLocationSearch';
 
 jest.mock('lucide-react-native', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { View } = require('react-native');
   return {
     MapPin: () => <View testID="icon-map-pin" />,
@@ -25,10 +25,11 @@ jest.mock('lucide-react-native', () => {
 });
 
 jest.mock('@gorhom/bottom-sheet', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const reactNative = require('react-native');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const React = require('react');
   const { View, ScrollView, TextInput } = reactNative;
-  
   const MockBottomSheetModal = React.forwardRef((props: any, ref: any) => {
     React.useImperativeHandle(ref, () => ({
       present: jest.fn(),
@@ -36,7 +37,8 @@ jest.mock('@gorhom/bottom-sheet', () => {
     }));
     return <View {...props} />;
   });
-  
+  MockBottomSheetModal.displayName = 'MockBottomSheetModal';
+
   return {
     __esModule: true,
     BottomSheetModal: MockBottomSheetModal,
@@ -70,7 +72,7 @@ const TestWrapper = ({
 }) => {
   useEffect(() => {
     bottomSheetModalRef.current?.present();
-  }, []);
+  }, [bottomSheetModalRef]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
