@@ -15,21 +15,15 @@ import {
   Sunrise,
   Sunset,
 } from 'lucide-react-native';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+
+import { MadhhabSelectorSheet } from '../components/MadhhabSelectorSheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export function QasrResultScreen() {
   const router = useRouter();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedSchool, setSelectedSchool] = useState("Shafi'i");
-  const [tempSchool, setTempSchool] = useState("Shafi'i");
-
-  const schools = ['Hanafi', "Shafi'i", 'Maliki', 'Hanbali'];
-
-  const handleRecalculate = () => {
-    setSelectedSchool(tempSchool);
-    setModalVisible(false);
-  };
 
   return (
     <SafeAreaView className="flex-1 bg-main" edges={['top', 'left', 'right']}>
@@ -45,7 +39,6 @@ export function QasrResultScreen() {
         {/* School of Thought Selector */}
         <Pressable
           onPress={() => {
-            setTempSchool(selectedSchool);
             setModalVisible(true);
           }}
           className="flex-row items-center rounded-full border border-semantic-success/20 bg-semantic-success/5 px-4 py-2 active:opacity-80"
@@ -109,7 +102,6 @@ export function QasrResultScreen() {
             <View className="items-center flex-1">
               <Pressable
                 onPress={() => {
-                  setTempSchool(selectedSchool);
                   setModalVisible(true);
                 }}
                 className="items-center w-full rounded-xl border border-dashed border-semantic-success/60 bg-semantic-success/5 pt-3 pb-3 -mt-3 -mb-3"
@@ -256,69 +248,16 @@ export function QasrResultScreen() {
         </View>
       </ScrollView>
 
-      {/* Modal / Bottom Sheet */}
-      <Modal
+      <MadhhabSelectorSheet
         visible={modalVisible}
-        transparent={true}
-        animationType="slide"
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View className="flex-1 justify-end bg-black/50">
-          <Pressable className="absolute inset-0" onPress={() => setModalVisible(false)} />
-          <View className="bg-surface rounded-t-xxl px-5 pt-6 pb-8 shadow-4">
-            <View className="items-center mb-6">
-              <View className="w-12 h-1.5 bg-surface-variant rounded-full mb-6" />
-              <Text className="text-h2 font-bold text-content-primary mb-2 text-center">
-                Change School of Thought
-              </Text>
-              <Text className="text-body text-content-secondary text-center">
-                Select a different School of Thought to recalculate your Qasr result.
-              </Text>
-            </View>
-
-            <View className="gap-3 mb-8">
-              {schools.map(school => {
-                const isSelected = tempSchool === school;
-                return (
-                  <Pressable
-                    key={school}
-                    onPress={() => setTempSchool(school)}
-                    className={`flex-row items-center justify-between p-4 rounded-xl border ${isSelected ? 'border-primary-deep-teal bg-main' : 'border-line bg-surface'}`}
-                  >
-                    <Text
-                      className={`text-body font-medium ${isSelected ? 'text-primary-deep-teal' : 'text-content-primary'}`}
-                    >
-                      {school}
-                    </Text>
-                    <View
-                      className={`w-5 h-5 rounded-full border-2 items-center justify-center ${isSelected ? 'border-primary-deep-teal' : 'border-content-secondary'}`}
-                    >
-                      {isSelected && (
-                        <View className="w-2.5 h-2.5 rounded-full bg-primary-deep-teal" />
-                      )}
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <View className="flex-row gap-3">
-              <Pressable
-                onPress={() => setModalVisible(false)}
-                className="flex-1 min-h-12 items-center justify-center rounded-lg bg-surface border border-line"
-              >
-                <Text className="font-semibold text-content-primary">Cancel</Text>
-              </Pressable>
-              <Pressable
-                onPress={handleRecalculate}
-                className="flex-1 min-h-12 items-center justify-center rounded-lg bg-primary-deep-teal shadow-2"
-              >
-                <Text className="font-semibold text-white">Recalculate</Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </Modal>
+        selectedMadhhab={selectedSchool}
+        onSelect={madhhab => setSelectedSchool(madhhab)}
+        onClose={() => setModalVisible(false)}
+        title="Change School of Thought"
+        description="Select a different School of Thought to recalculate your Qasr result."
+        actionLabel="Recalculate"
+        showActions={true}
+      />
     </SafeAreaView>
   );
 }

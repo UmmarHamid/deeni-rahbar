@@ -35,22 +35,15 @@ export function estimateQasrEligibility(
     reviewNotes.push('Intended stay may make the person resident for this methodology.');
   }
 
-  if (input.hasLeftCityBoundary) {
-    reasons.push('The traveler has left the city boundary.');
-  } else {
-    reviewNotes.push('Qasr typically starts after leaving the city boundary.');
-  }
-
-  if (input.isDestinationHomeTown) {
-    reviewNotes.push('Home-town destination cases need separate scholarly review.');
-  }
+  reviewNotes.push(`Madhhab selected: ${input.madhhab}. Methodology rules may vary by madhhab.`);
+  reviewNotes.push(
+    `Traveling from ${input.startingLocation} to ${input.destination}. Qasr typically starts after leaving the city boundary.`
+  );
 
   return {
     isLikelyTravelerCase:
       input.oneWayDistanceKm >= config.minimumTravelDistanceKm &&
-      input.intendedStayDays < config.residentStayThresholdDays &&
-      input.hasLeftCityBoundary &&
-      !input.isDestinationHomeTown,
+      input.intendedStayDays < config.residentStayThresholdDays,
     reasons,
     reviewNotes,
   };

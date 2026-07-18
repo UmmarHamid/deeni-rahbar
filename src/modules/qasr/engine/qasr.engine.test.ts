@@ -3,29 +3,31 @@ import { describe, expect, it } from 'vitest';
 import { estimateQasrEligibility } from './qasr.engine';
 
 describe('estimateQasrEligibility', () => {
-  it('marks a long journey with short stay after leaving the city as a likely traveler case', () => {
+  it('marks a long journey with short stay as a likely traveler case', () => {
     const result = estimateQasrEligibility({
+      startingLocation: 'London',
+      destination: 'Manchester',
       oneWayDistanceKm: 120,
       intendedStayDays: 5,
-      hasLeftCityBoundary: true,
-      isDestinationHomeTown: false,
+      madhhab: 'hanafi',
     });
 
     expect(result.isLikelyTravelerCase).toBe(true);
-    expect(result.reasons).toHaveLength(3);
+    expect(result.reasons).toHaveLength(2);
   });
 
-  it('does not mark a home-town destination as a simple likely case', () => {
+  it('does not mark as traveler if stay is too long', () => {
     const result = estimateQasrEligibility({
+      startingLocation: 'London',
+      destination: 'Manchester',
       oneWayDistanceKm: 120,
-      intendedStayDays: 5,
-      hasLeftCityBoundary: true,
-      isDestinationHomeTown: true,
+      intendedStayDays: 20,
+      madhhab: 'hanafi',
     });
 
     expect(result.isLikelyTravelerCase).toBe(false);
     expect(result.reviewNotes).toContain(
-      'Home-town destination cases need separate scholarly review.'
+      'Intended stay may make the person resident for this methodology.'
     );
   });
 });
