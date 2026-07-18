@@ -58,7 +58,7 @@ export function QasrResultScreen() {
   const statusIconBg = isEligible ? 'bg-semantic-success/10' : 'bg-semantic-error/10';
 
   const handleMadhhabChange = (newMadhhab: string) => {
-    const updatedInput = { ...lastInput, madhhab: newMadhhab as any };
+    const updatedInput = { ...lastInput, madhhab: newMadhhab as typeof lastInput.madhhab };
     const updatedResult = estimateQasrEligibility(updatedInput);
     setCalculation(updatedInput, updatedResult);
     setModalVisible(false);

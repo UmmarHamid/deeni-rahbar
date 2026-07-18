@@ -10,11 +10,7 @@ import {
   MapPin,
   Search,
   Navigation,
-  Home,
-  Briefcase,
-  Star,
   Lock,
-  MoreVertical,
   SlidersHorizontal,
   ChevronRight,
 } from 'lucide-react-native';
@@ -22,7 +18,9 @@ import { useLocationSearch, LocationResult } from '../queries/useLocationSearch'
 
 interface LocationSelectorProps {
   bottomSheetModalRef: React.RefObject<BottomSheetModal | null>;
-  onLocationSelect: (location: LocationResult | { type: 'current_location' }) => void;
+  onLocationSelect: (
+    location: LocationResult | { type: 'current_location' }
+  ) => void | Promise<void>;
 }
 
 export const LocationSelector: React.FC<LocationSelectorProps> = ({
@@ -177,93 +175,12 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
               )}
             </View>
           ) : (
-            <>
-              {/* Recent Locations */}
-              <View className="mb-8">
-                <View className="flex-row justify-between items-center mb-3">
-                  <Text className="text-[12px] font-bold tracking-wider text-outline uppercase">
-                    Recent Locations
-                  </Text>
-                  <TouchableOpacity>
-                    <Text className="text-[14px] text-secondary font-semibold">See all</Text>
-                  </TouchableOpacity>
-                </View>
-                <View className="space-y-1">
-                  {[
-                    { id: '1', name: 'Khrew', desc: 'Pulwama, Jammu & Kashmir' },
-                    { id: '2', name: 'Pampore', desc: 'Pulwama, Jammu & Kashmir' },
-                    { id: '3', name: 'Srinagar', desc: 'Srinagar, Jammu & Kashmir' },
-                  ].map(loc => (
-                    <TouchableOpacity
-                      key={loc.id}
-                      className="flex-row items-center justify-between p-3 -mx-3 rounded-xl active:bg-surface-container"
-                    >
-                      <View className="flex-row items-center gap-4">
-                        <View className="w-10 h-10 rounded-full bg-surface-container items-center justify-center">
-                          <MapPin size={20} color="#6e7977" />
-                        </View>
-                        <View>
-                          <Text className="font-body-md text-[16px] text-on-surface font-medium">
-                            {loc.name}
-                          </Text>
-                          <Text className="text-[13px] text-on-surface-variant">{loc.desc}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={24} color="#bdc9c6" />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-
-              {/* Saved Locations */}
-              <View className="mb-8">
-                <Text className="text-[12px] font-bold tracking-wider text-outline uppercase mb-3">
-                  Saved Locations
-                </Text>
-                <View className="space-y-1">
-                  {[
-                    {
-                      id: 'h1',
-                      name: 'Home',
-                      desc: 'Set as your home location',
-                      icon: <Home size={20} color="#6e7977" />,
-                    },
-                    {
-                      id: 'w1',
-                      name: 'Work',
-                      desc: 'Set as your work location',
-                      icon: <Briefcase size={20} color="#6e7977" />,
-                    },
-                    {
-                      id: 'f1',
-                      name: 'Frequently Used',
-                      desc: 'Your most used locations',
-                      icon: <Star size={20} color="#6e7977" />,
-                    },
-                  ].map(loc => (
-                    <TouchableOpacity
-                      key={loc.id}
-                      className="flex-row items-center justify-between p-3 -mx-3 rounded-xl active:bg-surface-container"
-                    >
-                      <View className="flex-row items-center gap-4">
-                        <View className="w-10 h-10 rounded-full bg-surface-container items-center justify-center">
-                          {loc.icon}
-                        </View>
-                        <View>
-                          <Text className="font-body-md text-[16px] text-on-surface font-medium">
-                            {loc.name}
-                          </Text>
-                          <Text className="text-[13px] text-on-surface-variant">{loc.desc}</Text>
-                        </View>
-                      </View>
-                      <TouchableOpacity className="p-1">
-                        <MoreVertical size={24} color="#bdc9c6" />
-                      </TouchableOpacity>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            </>
+            <View className="mb-8 items-center justify-center pt-8">
+              <Text className="text-[14px] text-on-surface-variant text-center px-8">
+                Search for a city, village, or area to fetch locations, or use your current
+                location.
+              </Text>
+            </View>
           )}
 
           {/* Footer Security Note */}

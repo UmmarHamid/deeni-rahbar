@@ -41,11 +41,13 @@ export function QasrEligibilityForm() {
   const [startCoords, setStartCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [destCoords, setDestCoords] = useState<{ lat: number; lon: number } | null>(null);
 
-  const { control, handleSubmit, watch, setValue } = useForm<
-    QasrEligibilityFormValues,
-    unknown,
-    QasrEligibilityInput
-  >({
+  const {
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<QasrEligibilityFormValues, unknown, QasrEligibilityInput>({
     defaultValues,
     resolver: zodResolver(qasrEligibilitySchema),
   });
@@ -72,13 +74,21 @@ export function QasrEligibilityForm() {
 
       if ('type' in location && location.type === 'current_location') {
         valueName = 'Current Location';
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== 'granted') {
-          Alert.alert('Permission Denied', 'Allow location access to use your current location.');
+        try {
+          const { status } = await Location.requestForegroundPermissionsAsync();
+          if (status !== 'granted') {
+            Alert.alert('Permission Denied', 'Allow location access to use your current location.');
+            return;
+          }
+          const currentLocation = await Location.getCurrentPositionAsync({});
+          coords = { lat: currentLocation.coords.latitude, lon: currentLocation.coords.longitude };
+        } catch (error) {
+          Alert.alert(
+            'Location Error',
+            'Unable to fetch your current location. Please try searching instead.'
+          );
           return;
         }
-        const currentLocation = await Location.getCurrentPositionAsync({});
-        coords = { lat: currentLocation.coords.latitude, lon: currentLocation.coords.longitude };
       } else {
         const locResult = location as LocationResult;
         valueName = locResult.name;
@@ -185,31 +195,42 @@ export function QasrEligibilityForm() {
             </Pressable>
           </View>
 
-          <View className="mt-2 flex-row items-center justify-between border-t border-line pt-4 dark:border-dark-line">
-            <Text className="text-caption text-content-secondary dark:text-dark-content-secondary">
-              Estimated Distance
-            </Text>
-            <View className="flex-row items-center gap-2">
-              <Controller
-                control={control}
-                name="oneWayDistanceKm"
-                render={({ field: { onBlur, onChange, value } }) => (
-                  <TextInput
-                    className="h-10 w-24 rounded-lg border border-line bg-main px-2 text-right font-semibold text-content-primary focus:border-primary-deep-teal dark:border-dark-line dark:bg-dark-main dark:text-dark-content-primary"
-                    inputMode="numeric"
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                    placeholder="0"
-                    placeholderTextColor={tokens.colors.light.textSecondary}
-                    value={value ? String(value) : ''}
-                    testID="qasr-distance"
-                  />
-                )}
-              />
-              <Text className="font-semibold text-content-secondary dark:text-dark-content-secondary">
-                KM
+          <View className="mt-2">
+            <View className="flex-row items-center justify-between border-t border-line pt-4 dark:border-dark-line">
+              <Text className="text-caption text-content-secondary dark:text-dark-content-secondary">
+                Estimated Distance
               </Text>
+              <View className="flex-row items-center gap-2">
+                <Controller
+                  control={control}
+                  name="oneWayDistanceKm"
+                  render={({ field: { onBlur, onChange, value } }) => (
+                    <TextInput
+                      className={`h-10 w-24 rounded-lg border bg-main px-2 text-right font-semibold text-content-primary focus:border-primary-deep-teal dark:bg-dark-main dark:text-dark-content-primary ${
+                        errors.oneWayDistanceKm
+                          ? 'border-semantic-error'
+                          : 'border-line dark:border-dark-line'
+                      }`}
+                      inputMode="numeric"
+                      onBlur={onBlur}
+                      onChangeText={onChange}
+                      placeholder="0"
+                      placeholderTextColor={tokens.colors.light.textSecondary}
+                      value={value ? String(value) : ''}
+                      testID="qasr-distance"
+                    />
+                  )}
+                />
+                <Text className="font-semibold text-content-secondary dark:text-dark-content-secondary">
+                  KM
+                </Text>
+              </View>
             </View>
+            {errors.oneWayDistanceKm && (
+              <Text className="text-[12px] text-semantic-error mt-1 text-right">
+                {errors.oneWayDistanceKm.message}
+              </Text>
+            )}
           </View>
         </View>
       </View>
@@ -256,6 +277,11 @@ export function QasrEligibilityForm() {
             </View>
           )}
         />
+        {errors.intendedStayDays && (
+          <Text className="text-[12px] text-semantic-error mt-2">
+            {errors.intendedStayDays.message}
+          </Text>
+        )}
       </View>
 
       {/* Madhhab Selection */}
@@ -294,7 +320,7 @@ export function QasrEligibilityForm() {
       <MadhhabSelectorSheet
         visible={isMadhhabModalOpen}
         selectedMadhhab={selectedMadhhab}
-        onSelect={madhhab => setValue('madhhab', madhhab as any)}
+        onSelect={madhhab => setValue('madhhab', madhhab as QasrEligibilityInput['madhhab'])}
         onClose={() => setIsMadhhabModalOpen(false)}
         title="Select your Madhhab"
       />
