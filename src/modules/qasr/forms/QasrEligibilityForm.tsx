@@ -1,12 +1,15 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import { BookOpen, Calendar, MapPin, Minus, Plus } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { tokens } from '@/theme';
+import { LocationSelector } from '../components/LocationSelector';
 import { MadhhabSelectorSheet, MADHHAB_OPTIONS } from '../components/MadhhabSelectorSheet';
+import { LocationResult } from '../queries/useLocationSearch';
 
 import {
   QasrEligibilityFormValues,
@@ -25,6 +28,10 @@ const defaultValues: QasrEligibilityFormValues = {
 export function QasrEligibilityForm() {
   const router = useRouter();
   const [isMadhhabModalOpen, setIsMadhhabModalOpen] = useState(false);
+  const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const [activeLocationField, setActiveLocationField] = useState<
+    'startingLocation' | 'destination' | null
+  >(null);
 
   const { control, handleSubmit, watch, setValue } = useForm<
     QasrEligibilityFormValues,
@@ -40,6 +47,17 @@ export function QasrEligibilityForm() {
     router.push('/qasr/result');
   };
 
+  const handleLocationSelect = (location: LocationResult | { type: 'current_location' }) => {
+    if (activeLocationField) {
+      const value =
+        'type' in location && location.type === 'current_location'
+          ? 'Current Location'
+          : (location as LocationResult).name;
+      setValue(activeLocationField, value, { shouldValidate: true });
+    }
+  };
+
+  // eslint-disable-next-line react-hooks/incompatible-library
   const selectedMadhhab = watch('madhhab');
   const madhhabLabel =
     MADHHAB_OPTIONS.find(o => o.value === selectedMadhhab)?.label || 'Select your Madhhab';
@@ -63,52 +81,70 @@ export function QasrEligibilityForm() {
             <Text className="mb-1 text-caption text-content-secondary dark:text-dark-content-secondary">
               Starting Location
             </Text>
-            <View className="relative justify-center">
+            <Pressable
+              className="relative justify-center"
+              testID="qasr-start"
+              onPress={() => {
+                setActiveLocationField('startingLocation');
+                bottomSheetModalRef.current?.present();
+              }}
+            >
               <Controller
                 control={control}
                 name="startingLocation"
-                render={({ field: { onBlur, onChange, value } }) => (
-                  <TextInput
-                    className="h-14 rounded-lg border border-line bg-main px-4 pr-12 text-body text-content-primary focus:border-primary-deep-teal dark:border-dark-line dark:bg-dark-main dark:text-dark-content-primary"
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                    placeholder="e.g. London"
-                    placeholderTextColor={tokens.colors.light.textSecondary}
-                    value={value}
-                    testID="qasr-start"
-                  />
+                render={({ field: { value } }) => (
+                  <View className="h-14 justify-center rounded-lg border border-line bg-main px-4 pr-12 dark:border-dark-line dark:bg-dark-main">
+                    <Text
+                      className={`text-body ${
+                        value
+                          ? 'text-content-primary dark:text-dark-content-primary'
+                          : 'text-content-secondary dark:text-dark-content-secondary'
+                      }`}
+                    >
+                      {value || 'e.g. London'}
+                    </Text>
+                  </View>
                 )}
               />
-              <View className="absolute right-4">
+              <View className="absolute right-4" pointerEvents="none">
                 <MapPin color={tokens.colors.light.textSecondary} size={20} />
               </View>
-            </View>
+            </Pressable>
           </View>
 
           <View>
             <Text className="mb-1 text-caption text-content-secondary dark:text-dark-content-secondary">
               Destination
             </Text>
-            <View className="relative justify-center">
+            <Pressable
+              className="relative justify-center"
+              testID="qasr-dest"
+              onPress={() => {
+                setActiveLocationField('destination');
+                bottomSheetModalRef.current?.present();
+              }}
+            >
               <Controller
                 control={control}
                 name="destination"
-                render={({ field: { onBlur, onChange, value } }) => (
-                  <TextInput
-                    className="h-14 rounded-lg border border-line bg-main px-4 pr-12 text-body text-content-primary focus:border-primary-deep-teal dark:border-dark-line dark:bg-dark-main dark:text-dark-content-primary"
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                    placeholder="e.g. Manchester"
-                    placeholderTextColor={tokens.colors.light.textSecondary}
-                    value={value}
-                    testID="qasr-dest"
-                  />
+                render={({ field: { value } }) => (
+                  <View className="h-14 justify-center rounded-lg border border-line bg-main px-4 pr-12 dark:border-dark-line dark:bg-dark-main">
+                    <Text
+                      className={`text-body ${
+                        value
+                          ? 'text-content-primary dark:text-dark-content-primary'
+                          : 'text-content-secondary dark:text-dark-content-secondary'
+                      }`}
+                    >
+                      {value || 'e.g. Manchester'}
+                    </Text>
+                  </View>
                 )}
               />
-              <View className="absolute right-4">
+              <View className="absolute right-4" pointerEvents="none">
                 <MapPin color={tokens.colors.light.textSecondary} size={20} />
               </View>
-            </View>
+            </Pressable>
           </View>
 
           <View className="mt-2 flex-row items-center justify-between border-t border-line pt-4 dark:border-dark-line">
@@ -223,6 +259,11 @@ export function QasrEligibilityForm() {
         onSelect={madhhab => setValue('madhhab', madhhab as any)}
         onClose={() => setIsMadhhabModalOpen(false)}
         title="Select your Madhhab"
+      />
+
+      <LocationSelector
+        bottomSheetModalRef={bottomSheetModalRef}
+        onLocationSelect={handleLocationSelect}
       />
     </View>
   );

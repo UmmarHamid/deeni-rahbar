@@ -8,6 +8,31 @@ jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
 }));
 
+jest.mock('../components/LocationSelector', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { View, Pressable, Text } = require('react-native');
+  return {
+    LocationSelector: ({ onLocationSelect }: any) => {
+      return (
+        <View testID="location-selector-mock">
+          <Pressable
+            testID="location-selector-start"
+            onPress={() => onLocationSelect({ id: '1', type: 'city', name: 'London' })}
+          >
+            <Text>Select Start</Text>
+          </Pressable>
+          <Pressable
+            testID="location-selector-dest"
+            onPress={() => onLocationSelect({ id: '2', type: 'city', name: 'Manchester' })}
+          >
+            <Text>Select Dest</Text>
+          </Pressable>
+        </View>
+      );
+    },
+  };
+});
+
 describe('QasrEligibilityForm', () => {
   it('navigates to the Eligibility Result screen when submitted with valid data', async () => {
     const mockPush = jest.fn();
@@ -24,8 +49,13 @@ describe('QasrEligibilityForm', () => {
       </SafeAreaProvider>
     );
 
-    await fireEvent.changeText(getByTestId('qasr-start'), 'London');
-    await fireEvent.changeText(getByTestId('qasr-dest'), 'Manchester');
+    // Starting location
+    await fireEvent.press(getByTestId('qasr-start'));
+    await fireEvent.press(getByTestId('location-selector-start'));
+
+    // Destination
+    await fireEvent.press(getByTestId('qasr-dest'));
+    await fireEvent.press(getByTestId('location-selector-dest'));
     await fireEvent.changeText(getByTestId('qasr-distance'), '120');
     // We can skip clicking the counter since 0 days is valid in the schema
 

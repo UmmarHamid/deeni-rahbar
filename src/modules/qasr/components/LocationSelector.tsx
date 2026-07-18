@@ -21,7 +21,7 @@ import {
 import { useLocationSearch, LocationResult } from '../queries/useLocationSearch';
 
 interface LocationSelectorProps {
-  bottomSheetModalRef: React.RefObject<BottomSheetModal>;
+  bottomSheetModalRef: React.RefObject<BottomSheetModal | null>;
   onLocationSelect: (location: LocationResult | { type: 'current_location' }) => void;
 }
 
