@@ -35,7 +35,13 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location to calculate Islamic jurisprudence rules accurately based on your travel."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

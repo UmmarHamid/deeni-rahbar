@@ -127,7 +127,7 @@ Keep reusable code global only when at least two modules need it. Otherwise, kee
 
 ## Development Commands
 
-```bash
+````bash
 yarn start            # Start Expo
 yarn android          # Start Expo and open Android target
 yarn ios              # Start Expo and open iOS target
@@ -139,7 +139,18 @@ yarn typecheck        # Run TypeScript checks
 yarn test:logic       # Run Vitest logic tests
 yarn test:components  # Run React Native component tests
 yarn test:run         # Run logic and component tests
-```
+
+### EAS Deployment Commands
+
+```bash
+# Over-The-Air (OTA) Updates (JS/Asset changes only)
+eas update --channel preview --message "update message"
+eas update --channel production --message "update message"
+
+# Native Builds (Required when changing app.json or native modules)
+eas build --platform all --profile preview
+eas build --platform all --profile production
+````
 
 ## Testing Strategy
 
@@ -176,13 +187,28 @@ The app uses **Expo Application Services (EAS)** for deployments and **GitHub Ac
 - **Preview Deployment (`deploy-preview.yml`)**: Pushes an Over-The-Air (OTA) update via `eas update` to the `preview` channel whenever code is merged to `main`.
 - **Production Deployment (`deploy-production.yml`)**: Manual workflow to push OTA updates to the `production` channel.
 
-### Manual Builds (When Native Code Changes)
+### Manual Deployments (EAS CLI)
 
-To build a standalone preview app (required only when adding new native modules or upgrading Expo SDK):
+Use **EAS Update** for Over-The-Air (OTA) updates when only JavaScript or assets are changed. OTA updates cannot install new native permissions or libraries.
 
 ```bash
+# Preview Channel
+eas update --channel preview --message "Describe your changes"
+
+# Production Channel
+eas update --channel production --message "Describe your changes"
+```
+
+Use **EAS Build** to create new native binaries (TestFlight/APK). This is **REQUIRED** when you add a new Expo plugin, modify `app.json` permissions, or update the Expo SDK.
+
+```bash
+# Build for Preview (Test environments)
 eas build --platform android --profile preview
 eas build --platform ios --profile preview
+
+# Build for Production (App Store / Play Store)
+eas build --platform android --profile production
+eas build --platform ios --profile production
 ```
 
 ## Notes For Future Backend Work
