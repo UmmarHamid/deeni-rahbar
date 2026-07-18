@@ -10,6 +10,7 @@ export default function QasrLayout() {
       }}
     >
       <Stack.Screen name="index" />
+      <Stack.Screen name="result" />
     </Stack>
   );
 }

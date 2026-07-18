@@ -1,10 +1,18 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { useRouter } from 'expo-router';
 
 import { QasrEligibilityForm } from './QasrEligibilityForm';
 
+jest.mock('expo-router', () => ({
+  useRouter: jest.fn(),
+}));
+
 describe('QasrEligibilityForm', () => {
-  it('shows a likely traveler result for a long journey after leaving the city boundary', async () => {
-    const { getByTestId, getByText } = await render(<QasrEligibilityForm />);
+  it('navigates to the Eligibility Result screen when submitted', async () => {
+    const mockPush = jest.fn();
+    (useRouter as jest.Mock).mockReturnValue({ push: mockPush });
+
+    const { getByTestId } = await render(<QasrEligibilityForm />);
 
     await fireEvent.changeText(getByTestId('qasr-distance-input'), '120');
     await fireEvent.changeText(getByTestId('qasr-stay-days-input'), '5');
@@ -12,8 +20,7 @@ describe('QasrEligibilityForm', () => {
     await fireEvent.press(getByTestId('qasr-submit'));
 
     await waitFor(() => {
-      expect(getByTestId('qasr-result')).toBeTruthy();
-      expect(getByText('Likely traveler case')).toBeTruthy();
+      expect(mockPush).toHaveBeenCalledWith('/qasr/result');
     });
   });
 });

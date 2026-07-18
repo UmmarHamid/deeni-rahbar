@@ -1,9 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, Switch, Text, TextInput, View } from 'react-native';
 
-import { estimateQasrEligibility } from '../engine/qasr.engine';
 import {
   QasrEligibilityFormValues,
   QasrEligibilityInput,
@@ -17,15 +16,9 @@ const defaultValues: QasrEligibilityFormValues = {
   isDestinationHomeTown: false,
 };
 
-type QasrEligibilityResult = ReturnType<typeof estimateQasrEligibility>;
-
 export function QasrEligibilityForm() {
-  const [result, setResult] = useState<QasrEligibilityResult | null>(null);
-  const {
-    control,
-    formState: { errors },
-    handleSubmit,
-  } = useForm<QasrEligibilityFormValues, unknown, QasrEligibilityInput>({
+  const router = useRouter();
+  const { control } = useForm<QasrEligibilityFormValues, unknown, QasrEligibilityInput>({
     defaultValues,
     resolver: zodResolver(qasrEligibilitySchema),
   });
@@ -51,9 +44,6 @@ export function QasrEligibilityForm() {
             />
           )}
         />
-        {errors.oneWayDistanceKm?.message ? (
-          <Text className="text-small text-semantic-error">{errors.oneWayDistanceKm.message}</Text>
-        ) : null}
       </View>
 
       <View className="gap-2">
@@ -73,9 +63,6 @@ export function QasrEligibilityForm() {
             />
           )}
         />
-        {errors.intendedStayDays?.message ? (
-          <Text className="text-small text-semantic-error">{errors.intendedStayDays.message}</Text>
-        ) : null}
       </View>
 
       <Controller
@@ -106,30 +93,11 @@ export function QasrEligibilityForm() {
 
       <Pressable
         className="min-h-12 items-center justify-center rounded-lg bg-primary-deep-teal px-md py-sm"
-        onPress={handleSubmit(values => setResult(estimateQasrEligibility(values)))}
+        onPress={() => router.push('/qasr/result')}
         testID="qasr-submit"
       >
         <Text className="font-semibold text-white">Estimate Qasr case</Text>
       </Pressable>
-
-      {result ? (
-        <View className="gap-3 rounded-xl border border-line bg-surface p-lg" testID="qasr-result">
-          <Text className="text-small font-semibold text-content-secondary">Estimated result</Text>
-          <Text className="text-h3 font-bold text-content-primary">
-            {result.isLikelyTravelerCase ? 'Likely traveler case' : 'Needs review'}
-          </Text>
-          {result.reasons.map(reason => (
-            <Text key={reason} className="text-small text-content-secondary">
-              {reason}
-            </Text>
-          ))}
-          {result.reviewNotes.map(note => (
-            <Text key={note} className="text-small text-accent-copper-rose">
-              {note}
-            </Text>
-          ))}
-        </View>
-      ) : null}
     </View>
   );
 }
