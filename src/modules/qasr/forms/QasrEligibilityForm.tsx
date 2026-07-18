@@ -16,6 +16,8 @@ import {
   QasrEligibilityInput,
   qasrEligibilitySchema,
 } from '../schemas/qasr.schema';
+import { estimateQasrEligibility } from '../engine/qasr.engine';
+import { useQasrStore } from '../state/qasr.store';
 
 const defaultValues: QasrEligibilityFormValues = {
   startingLocation: '',
@@ -42,8 +44,9 @@ export function QasrEligibilityForm() {
     resolver: zodResolver(qasrEligibilitySchema),
   });
 
-  const onSubmit = (_data: QasrEligibilityInput) => {
-    // In a real flow, we'd pass this to state or a query param
+  const onSubmit = (data: QasrEligibilityInput) => {
+    const result = estimateQasrEligibility(data);
+    useQasrStore.getState().setCalculation(data, result);
     router.push('/qasr/result');
   };
 
