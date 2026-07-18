@@ -14,16 +14,55 @@ import {
   Sun,
   Sunrise,
   Sunset,
+  X,
 } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-
-import { MadhhabSelectorSheet } from '../components/MadhhabSelectorSheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { MadhhabSelectorSheet, MADHHAB_OPTIONS } from '../components/MadhhabSelectorSheet';
+import { PrayerAdjustmentRow } from '../components/PrayerAdjustmentRow';
+import { estimateQasrEligibility } from '../engine/qasr.engine';
+import { useQasrStore } from '../state/qasr.store';
 
 export function QasrResultScreen() {
   const router = useRouter();
+  const { lastInput, lastResult, setCalculation } = useQasrStore();
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedSchool, setSelectedSchool] = useState("Shafi'i");
+  const [showExplanation, setShowExplanation] = useState(false);
+
+  // If no state exists (e.g., deep linked or refreshed), return back or show error
+  if (!lastInput || !lastResult) {
+    return (
+      <SafeAreaView className="flex-1 bg-main items-center justify-center">
+        <Text className="text-content-primary mb-4 font-semibold">No calculation data found.</Text>
+        <Pressable
+          onPress={() => router.replace('/qasr')}
+          className="bg-primary-deep-teal px-6 py-3 rounded-full"
+        >
+          <Text className="text-white font-bold">Go to Form</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
+
+  const isEligible = lastResult.isLikelyTravelerCase;
+
+  // Derive dynamic labels
+  const madhhabLabel =
+    MADHHAB_OPTIONS.find(o => o.value === lastInput.madhhab)?.label || lastInput.madhhab;
+  const statusColor = isEligible ? 'bg-semantic-success' : 'bg-semantic-error';
+  const statusTextColor = isEligible ? 'text-semantic-success' : 'text-semantic-error';
+  const statusBorder = isEligible
+    ? 'border-semantic-success/60 bg-semantic-success/5'
+    : 'border-semantic-error/60 bg-semantic-error/5';
+  const statusIconBg = isEligible ? 'bg-semantic-success/10' : 'bg-semantic-error/10';
+
+  const handleMadhhabChange = (newMadhhab: string) => {
+    const updatedInput = { ...lastInput, madhhab: newMadhhab as any };
+    const updatedResult = estimateQasrEligibility(updatedInput);
+    setCalculation(updatedInput, updatedResult);
+    setModalVisible(false);
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-main" edges={['top', 'left', 'right']}>
@@ -38,78 +77,89 @@ export function QasrResultScreen() {
 
         {/* School of Thought Selector */}
         <Pressable
-          onPress={() => {
-            setModalVisible(true);
-          }}
-          className="flex-row items-center rounded-full border border-semantic-success/20 bg-semantic-success/5 px-4 py-2 active:opacity-80"
+          onPress={() => setModalVisible(true)}
+          className={`flex-row items-center rounded-full border px-4 py-2 active:opacity-80 ${statusBorder}`}
         >
-          <Book size={18} className="text-semantic-success" />
-
-          <Text className="mx-2 text-small font-semibold text-content-primary">
-            {selectedSchool}
-          </Text>
-
+          <Book size={18} className={statusTextColor} />
+          <Text className="mx-2 text-small font-semibold text-content-primary">{madhhabLabel}</Text>
           <ChevronDown size={16} className="text-content-secondary" />
         </Pressable>
       </View>
 
       <ScrollView contentContainerClassName="flex-grow px-5 pt-4 pb-12 gap-6" className="flex-1">
-        {/* Success Card */}
+        {/* Status Card */}
         <View className="bg-surface rounded-xl p-lg border border-line shadow-1">
           <View className="flex-row items-start gap-4">
-            {/* Success Icon */}
-            <View className="w-12 h-12 rounded-full bg-semantic-success items-center justify-center shrink-0">
-              <Check size={28} color="white" strokeWidth={3} />
+            {/* Status Icon */}
+            <View
+              className={`w-12 h-12 rounded-full ${statusColor} items-center justify-center shrink-0`}
+            >
+              {isEligible ? (
+                <Check size={28} color="white" strokeWidth={3} />
+              ) : (
+                <X size={28} color="white" strokeWidth={3} />
+              )}
             </View>
 
             {/* Content */}
             <View className="flex-1 gap-2 pt-1">
               <Text className="text-h2 font-bold text-content-primary leading-tight">
-                You are eligible for Qasr Prayer
+                {isEligible
+                  ? 'You are eligible for Qasr Prayer'
+                  : 'You are NOT eligible for Qasr Prayer'}
               </Text>
 
               <Text className="text-small text-content-secondary leading-relaxed">
-                Based on your travel distance of 85km and 3-day stay, you qualify as a Musafir.
+                Based on your travel distance of {lastInput.oneWayDistanceKm}km and{' '}
+                {lastInput.intendedStayDays}-day stay.
               </Text>
             </View>
           </View>
           {/* Metrics Grid */}
           <View className="flex-row justify-between mt-8 pt-6 border-t border-line">
             <View className="items-center gap-2 flex-1">
-              <View className="w-10 h-10 bg-semantic-success/10 rounded-full items-center justify-center">
-                <MapPin size={20} className="text-semantic-success" />
+              <View
+                className={`w-10 h-10 ${statusIconBg} rounded-full items-center justify-center`}
+              >
+                <MapPin size={20} className={statusTextColor} />
               </View>
               <View className="items-center">
                 <Text className="text-[10px] uppercase font-semibold text-content-secondary tracking-wider">
                   Distance
                 </Text>
-                <Text className="text-small font-bold text-content-primary">85 km</Text>
+                <Text className="text-small font-bold text-content-primary">
+                  {lastInput.oneWayDistanceKm} km
+                </Text>
               </View>
             </View>
 
             <View className="items-center gap-2 flex-1">
-              <View className="w-10 h-10 bg-semantic-success/10 rounded-full items-center justify-center">
-                <CalendarDays size={20} className="text-semantic-success" />
+              <View
+                className={`w-10 h-10 ${statusIconBg} rounded-full items-center justify-center`}
+              >
+                <CalendarDays size={20} className={statusTextColor} />
               </View>
               <View className="items-center">
                 <Text className="text-[10px] uppercase font-semibold text-content-secondary tracking-wider">
                   Stay Duration
                 </Text>
-                <Text className="text-small font-bold text-content-primary">3 Days</Text>
+                <Text className="text-small font-bold text-content-primary">
+                  {lastInput.intendedStayDays} Days
+                </Text>
               </View>
             </View>
 
             <View className="items-center flex-1">
               <Pressable
-                onPress={() => {
-                  setModalVisible(true);
-                }}
-                className="items-center w-full rounded-xl border border-dashed border-semantic-success/60 bg-semantic-success/5 pt-3 pb-3 -mt-3 -mb-3"
+                onPress={() => setModalVisible(true)}
+                className={`items-center w-full rounded-xl border border-dashed pt-3 pb-3 -mt-3 -mb-3 ${statusBorder}`}
                 hitSlop={8}
               >
                 {/* Icon */}
-                <View className="w-10 h-10 bg-semantic-success/10 rounded-full items-center justify-center mb-2">
-                  <Book size={20} className="text-semantic-success" />
+                <View
+                  className={`w-10 h-10 ${statusIconBg} rounded-full items-center justify-center mb-2`}
+                >
+                  <Book size={20} className={statusTextColor} />
                 </View>
                 {/* Label */}
                 <Text className="text-[10px] uppercase font-semibold tracking-wider text-content-secondary">
@@ -118,11 +168,11 @@ export function QasrResultScreen() {
 
                 {/* Value */}
                 <Text className="text-small font-bold text-content-primary mt-1">
-                  {selectedSchool}
+                  {madhhabLabel}
                 </Text>
 
                 {/* Action Text */}
-                <Text className="text-[12px] font-semibold text-semantic-success mt-1">Change</Text>
+                <Text className={`text-[12px] font-semibold mt-1 ${statusTextColor}`}>Change</Text>
               </Pressable>
             </View>
           </View>
@@ -140,106 +190,111 @@ export function QasrResultScreen() {
         <View className="gap-4">
           <Text className="text-h3 font-bold text-primary-deep-teal">Prayer Adjustments</Text>
           <View className="bg-surface rounded-xl shadow-1 border border-line overflow-hidden">
-            {/* Fajr */}
-            <View className="flex-row items-center justify-between p-4 border-b border-surface-variant">
-              <View className="flex-row items-center gap-3">
-                <Sunrise size={20} color="#FB923C" />
-                <Text className="font-bold text-content-primary">Fajr</Text>
-              </View>
-              <View className="flex-row items-center gap-4">
-                <Text className="text-small font-medium text-content-secondary">2 Rak'ah</Text>
-                <View className="bg-surface-variant px-2 py-0.5 rounded-full">
-                  <Text className="text-[12px] font-medium text-content-secondary">No change</Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Dhuhr */}
-            <View className="flex-row items-center justify-between p-4 border-b border-surface-variant">
-              <View className="flex-row items-center gap-3">
-                <Sun size={20} color="#EAB308" />
-                <Text className="font-bold text-content-primary">Dhuhr</Text>
-              </View>
-              <View className="flex-row items-center gap-4">
-                <Text className="text-small font-medium text-content-secondary">2 Rak'ah</Text>
-                <View className="bg-semantic-success/20 px-2 py-0.5 rounded-full">
-                  <Text className="text-[12px] font-medium text-semantic-success">Shortened</Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Asr */}
-            <View className="flex-row items-center justify-between p-4 border-b border-surface-variant">
-              <View className="flex-row items-center gap-3">
-                <Sun size={20} color="#CA8A04" />
-                <Text className="font-bold text-content-primary">Asr</Text>
-              </View>
-              <View className="flex-row items-center gap-4">
-                <Text className="text-small font-medium text-content-secondary">2 Rak'ah</Text>
-                <View className="bg-semantic-success/20 px-2 py-0.5 rounded-full">
-                  <Text className="text-[12px] font-medium text-semantic-success">Shortened</Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Maghrib */}
-            <View className="flex-row items-center justify-between p-4 border-b border-surface-variant">
-              <View className="flex-row items-center gap-3">
-                <Sunset size={20} color="#F97316" />
-                <Text className="font-bold text-content-primary">Maghrib</Text>
-              </View>
-              <View className="flex-row items-center gap-4">
-                <Text className="text-small font-medium text-content-secondary">3 Rak'ah</Text>
-                <View className="bg-surface-variant px-2 py-0.5 rounded-full">
-                  <Text className="text-[12px] font-medium text-content-secondary">No change</Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Isha */}
-            <View className="flex-row items-center justify-between p-4">
-              <View className="flex-row items-center gap-3">
-                <Moon size={20} color="#818CF8" />
-                <Text className="font-bold text-content-primary">Isha</Text>
-              </View>
-              <View className="flex-row items-center gap-4">
-                <Text className="text-small font-medium text-content-secondary">2 Rak'ah</Text>
-                <View className="bg-semantic-success/20 px-2 py-0.5 rounded-full">
-                  <Text className="text-[12px] font-medium text-semantic-success">Shortened</Text>
-                </View>
-              </View>
-            </View>
+            <PrayerAdjustmentRow
+              prayerName="Fajr"
+              icon={Sunrise}
+              iconColor="#FB923C"
+              rakat="2 Rak'ah"
+              isShortened={false}
+            />
+            <PrayerAdjustmentRow
+              prayerName="Dhuhr"
+              icon={Sun}
+              iconColor="#EAB308"
+              rakat={isEligible ? "2 Rak'ah" : "4 Rak'ah"}
+              isShortened={isEligible}
+            />
+            <PrayerAdjustmentRow
+              prayerName="Asr"
+              icon={Sun}
+              iconColor="#CA8A04"
+              rakat={isEligible ? "2 Rak'ah" : "4 Rak'ah"}
+              isShortened={isEligible}
+            />
+            <PrayerAdjustmentRow
+              prayerName="Maghrib"
+              icon={Sunset}
+              iconColor="#F97316"
+              rakat="3 Rak'ah"
+              isShortened={false}
+            />
+            <PrayerAdjustmentRow
+              prayerName="Isha"
+              icon={Moon}
+              iconColor="#818CF8"
+              rakat={isEligible ? "2 Rak'ah" : "4 Rak'ah"}
+              isShortened={isEligible}
+              hasBorder={false}
+            />
           </View>
         </View>
 
         {/* Explanation Card */}
-        <Pressable className="flex-row gap-2 items-start bg-surface p-4 rounded-xl shadow-1 border border-line">
-          {/* Info Icon */}
-          <View className="w-10 h-10 bg-surface-variant rounded-full items-center justify-center mr-4 shrink-0">
-            <Info size={24} className="text-content-secondary" />
-          </View>
-
-          {/* Content */}
-          <View className="flex-1">
-            {/* Title + Chevron */}
-            <View className="flex-row items-center justify-between mb-1">
-              <Text className="font-bold text-content-primary">Why this result?</Text>
-
-              <ChevronDown size={20} className="text-content-secondary -rotate-90" />
+        <View className="bg-surface rounded-xl shadow-1 border border-line overflow-hidden">
+          <Pressable
+            className="flex-row gap-2 items-start p-4"
+            onPress={() => setShowExplanation(!showExplanation)}
+          >
+            {/* Info Icon */}
+            <View className="w-10 h-10 bg-surface-variant rounded-full items-center justify-center mr-4 shrink-0">
+              <Info size={24} className="text-content-secondary" />
             </View>
 
-            {/* Description */}
-            <Text className="text-[12px] text-content-secondary leading-relaxed">
-              Your journey exceeds the minimum travel distance and your intended stay is within the
-              allowed limit according to the {selectedSchool} school of thought.
-            </Text>
-          </View>
-        </Pressable>
+            {/* Content */}
+            <View className="flex-1">
+              <View className="flex-row items-center justify-between mb-1">
+                <Text className="font-bold text-content-primary">Why this result?</Text>
+                <ChevronDown
+                  size={20}
+                  className="text-content-secondary"
+                  style={{ transform: [{ rotate: showExplanation ? '0deg' : '-90deg' }] }}
+                />
+              </View>
+              {!showExplanation && (
+                <Text className="text-[12px] text-content-secondary leading-relaxed">
+                  Tap to see the detailed rules and reasons.
+                </Text>
+              )}
+            </View>
+          </Pressable>
+
+          {showExplanation && (
+            <View className="px-4 pb-4 pt-2 border-t border-line ml-16">
+              {isEligible ? (
+                <>
+                  <Text className="font-semibold text-semantic-success mb-2 text-sm">Reasons:</Text>
+                  {lastResult.reasons.map((r, i) => (
+                    <Text
+                      key={i}
+                      className="text-[12px] text-content-secondary leading-relaxed mb-1"
+                    >
+                      • {r}
+                    </Text>
+                  ))}
+                </>
+              ) : (
+                <>
+                  <Text className="font-semibold text-semantic-error mb-2 text-sm">
+                    Review Notes:
+                  </Text>
+                  {lastResult.reviewNotes.map((r, i) => (
+                    <Text
+                      key={i}
+                      className="text-[12px] text-content-secondary leading-relaxed mb-1"
+                    >
+                      • {r}
+                    </Text>
+                  ))}
+                </>
+              )}
+            </View>
+          )}
+        </View>
 
         {/* Primary Actions */}
         <View className="gap-3 pt-4">
           <Pressable
-            className="flex-row items-center justify-center gap-2 py-4 bg-primary-deep-teal rounded-xl shadow-2"
+            className="flex-row items-center justify-center gap-2 py-4 bg-primary-deep-teal rounded-xl shadow-2 active:opacity-80"
             onPress={() => router.navigate('/(tabs)')}
           >
             <Home size={20} color="white" />
@@ -250,8 +305,8 @@ export function QasrResultScreen() {
 
       <MadhhabSelectorSheet
         visible={modalVisible}
-        selectedMadhhab={selectedSchool}
-        onSelect={madhhab => setSelectedSchool(madhhab)}
+        selectedMadhhab={lastInput.madhhab}
+        onSelect={handleMadhhabChange}
         onClose={() => setModalVisible(false)}
         title="Change School of Thought"
         description="Select a different School of Thought to recalculate your Qasr result."

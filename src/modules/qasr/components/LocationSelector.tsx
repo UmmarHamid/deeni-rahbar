@@ -30,8 +30,17 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
   onLocationSelect,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const snapPoints = useMemo(() => ['50%', '90%'], []);
-  const { data: searchResults, isLoading } = useLocationSearch(searchQuery);
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 800);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const { data: searchResults, isLoading } = useLocationSearch(debouncedQuery);
+
+  const isDebouncing = searchQuery !== debouncedQuery;
 
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -131,7 +140,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
               <Text className="text-[12px] font-bold tracking-wider text-outline uppercase mb-3">
                 Search Results
               </Text>
-              {isLoading ? (
+              {isLoading || isDebouncing ? (
                 <View className="py-4 flex items-center justify-center">
                   <ActivityIndicator color="#005c55" />
                 </View>

@@ -1,10 +1,13 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { zodResolver } from '@hookform/resolvers/zod';
+import * as Location from 'expo-location';
+import { distance } from '@turf/distance';
+import { point } from '@turf/helpers';
 import { useRouter } from 'expo-router';
 import { BookOpen, Calendar, MapPin, Minus, Plus } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View, Alert } from 'react-native';
 
 import { tokens } from '@/theme';
 import { LocationSelector } from '../components/LocationSelector';
@@ -16,6 +19,8 @@ import {
   QasrEligibilityInput,
   qasrEligibilitySchema,
 } from '../schemas/qasr.schema';
+import { estimateQasrEligibility } from '../engine/qasr.engine';
+import { useQasrStore } from '../state/qasr.store';
 
 const defaultValues: QasrEligibilityFormValues = {
   startingLocation: '',
@@ -33,6 +38,9 @@ export function QasrEligibilityForm() {
     'startingLocation' | 'destination' | null
   >(null);
 
+  const [startCoords, setStartCoords] = useState<{ lat: number; lon: number } | null>(null);
+  const [destCoords, setDestCoords] = useState<{ lat: number; lon: number } | null>(null);
+
   const { control, handleSubmit, watch, setValue } = useForm<
     QasrEligibilityFormValues,
     unknown,
@@ -42,18 +50,48 @@ export function QasrEligibilityForm() {
     resolver: zodResolver(qasrEligibilitySchema),
   });
 
-  const onSubmit = (_data: QasrEligibilityInput) => {
-    // In a real flow, we'd pass this to state or a query param
+  const onSubmit = (data: QasrEligibilityInput) => {
+    const result = estimateQasrEligibility(data);
+    useQasrStore.getState().setCalculation(data, result);
     router.push('/qasr/result');
   };
 
-  const handleLocationSelect = (location: LocationResult | { type: 'current_location' }) => {
+  useEffect(() => {
+    if (startCoords && destCoords) {
+      const from = point([startCoords.lon, startCoords.lat]);
+      const to = point([destCoords.lon, destCoords.lat]);
+      const dist = distance(from, to, { units: 'kilometers' });
+      setValue('oneWayDistanceKm', Math.round(dist), { shouldValidate: true });
+    }
+  }, [startCoords, destCoords, setValue]);
+
+  const handleLocationSelect = async (location: LocationResult | { type: 'current_location' }) => {
     if (activeLocationField) {
-      const value =
-        'type' in location && location.type === 'current_location'
-          ? 'Current Location'
-          : (location as LocationResult).name;
-      setValue(activeLocationField, value, { shouldValidate: true });
+      let valueName = '';
+      let coords = null;
+
+      if ('type' in location && location.type === 'current_location') {
+        valueName = 'Current Location';
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') {
+          Alert.alert('Permission Denied', 'Allow location access to use your current location.');
+          return;
+        }
+        const currentLocation = await Location.getCurrentPositionAsync({});
+        coords = { lat: currentLocation.coords.latitude, lon: currentLocation.coords.longitude };
+      } else {
+        const locResult = location as LocationResult;
+        valueName = locResult.name;
+        coords = { lat: locResult.lat, lon: locResult.lon };
+      }
+
+      setValue(activeLocationField, valueName, { shouldValidate: true });
+
+      if (activeLocationField === 'startingLocation') {
+        setStartCoords(coords);
+      } else {
+        setDestCoords(coords);
+      }
     }
   };
 

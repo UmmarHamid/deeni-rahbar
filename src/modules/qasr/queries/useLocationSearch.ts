@@ -17,7 +17,12 @@ const searchLocations = async (query: string): Promise<LocationResult[]> => {
   const response = await fetch(
     `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
       query
-    )}&format=json&addressdetails=1&limit=5`
+    )}&format=json&addressdetails=1&limit=5`,
+    {
+      headers: {
+        'User-Agent': 'DeeniRahbarApp/1.0 (contact@deenirahbar.com)',
+      },
+    }
   );
 
   if (!response.ok) {
