@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { useRouter } from 'expo-router';
 import {
   Book,
@@ -13,11 +15,21 @@ import {
   Sunrise,
   Sunset,
 } from 'lucide-react-native';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export function QasrResultScreen() {
   const router = useRouter();
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedSchool, setSelectedSchool] = useState("Shafi'i");
+  const [tempSchool, setTempSchool] = useState("Shafi'i");
+
+  const schools = ['Hanafi', "Shafi'i", 'Maliki', 'Hanbali'];
+
+  const handleRecalculate = () => {
+    setSelectedSchool(tempSchool);
+    setModalVisible(false);
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-main" edges={['top', 'left', 'right']}>
@@ -29,6 +41,23 @@ export function QasrResultScreen() {
           </Pressable>
           <Text className="text-h3 font-bold text-content-primary">Eligibility Result</Text>
         </View>
+
+        {/* School of Thought Selector */}
+        <Pressable
+          onPress={() => {
+            setTempSchool(selectedSchool);
+            setModalVisible(true);
+          }}
+          className="flex-row items-center rounded-full border border-semantic-success/20 bg-semantic-success/5 px-4 py-2 active:opacity-80"
+        >
+          <Book size={18} className="text-semantic-success" />
+
+          <Text className="mx-2 text-small font-semibold text-content-primary">
+            {selectedSchool}
+          </Text>
+
+          <ChevronDown size={16} className="text-content-secondary" />
+        </Pressable>
       </View>
 
       <ScrollView contentContainerClassName="flex-grow px-5 pt-4 pb-12 gap-6" className="flex-1">
@@ -54,7 +83,7 @@ export function QasrResultScreen() {
           {/* Metrics Grid */}
           <View className="flex-row justify-between mt-8 pt-6 border-t border-line">
             <View className="items-center gap-2 flex-1">
-              <View className="w-10 h-10 bg-semantic-success/10 rounded-lg items-center justify-center">
+              <View className="w-10 h-10 bg-semantic-success/10 rounded-full items-center justify-center">
                 <MapPin size={20} className="text-semantic-success" />
               </View>
               <View className="items-center">
@@ -66,7 +95,7 @@ export function QasrResultScreen() {
             </View>
 
             <View className="items-center gap-2 flex-1">
-              <View className="w-10 h-10 bg-semantic-success/10 rounded-lg items-center justify-center">
+              <View className="w-10 h-10 bg-semantic-success/10 rounded-full items-center justify-center">
                 <CalendarDays size={20} className="text-semantic-success" />
               </View>
               <View className="items-center">
@@ -77,16 +106,32 @@ export function QasrResultScreen() {
               </View>
             </View>
 
-            <View className="items-center gap-2 flex-1">
-              <View className="w-10 h-10 bg-semantic-success/10 rounded-lg items-center justify-center">
-                <Book size={20} className="text-semantic-success" />
-              </View>
-              <View className="items-center">
-                <Text className="text-[10px] uppercase font-semibold text-content-secondary tracking-wider">
-                  School
+            <View className="items-center flex-1">
+              <Pressable
+                onPress={() => {
+                  setTempSchool(selectedSchool);
+                  setModalVisible(true);
+                }}
+                className="items-center w-full rounded-xl border border-dashed border-semantic-success/60 bg-semantic-success/5 pt-3 pb-3 -mt-3 -mb-3"
+                hitSlop={8}
+              >
+                {/* Icon */}
+                <View className="w-10 h-10 bg-semantic-success/10 rounded-full items-center justify-center mb-2">
+                  <Book size={20} className="text-semantic-success" />
+                </View>
+                {/* Label */}
+                <Text className="text-[10px] uppercase font-semibold tracking-wider text-content-secondary">
+                  Madhhab
                 </Text>
-                <Text className="text-small font-bold text-content-primary">Shafi'i</Text>
-              </View>
+
+                {/* Value */}
+                <Text className="text-small font-bold text-content-primary mt-1">
+                  {selectedSchool}
+                </Text>
+
+                {/* Action Text */}
+                <Text className="text-[12px] font-semibold text-semantic-success mt-1">Change</Text>
+              </Pressable>
             </View>
           </View>
 
@@ -194,7 +239,7 @@ export function QasrResultScreen() {
             {/* Description */}
             <Text className="text-[12px] text-content-secondary leading-relaxed">
               Your journey exceeds the minimum travel distance and your intended stay is within the
-              allowed limit according to the Shafi'i school of thought.
+              allowed limit according to the {selectedSchool} school of thought.
             </Text>
           </View>
         </Pressable>
@@ -210,6 +255,70 @@ export function QasrResultScreen() {
           </Pressable>
         </View>
       </ScrollView>
+
+      {/* Modal / Bottom Sheet */}
+      <Modal
+        visible={modalVisible}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View className="flex-1 justify-end bg-black/50">
+          <Pressable className="absolute inset-0" onPress={() => setModalVisible(false)} />
+          <View className="bg-surface rounded-t-xxl px-5 pt-6 pb-8 shadow-4">
+            <View className="items-center mb-6">
+              <View className="w-12 h-1.5 bg-surface-variant rounded-full mb-6" />
+              <Text className="text-h2 font-bold text-content-primary mb-2 text-center">
+                Change School of Thought
+              </Text>
+              <Text className="text-body text-content-secondary text-center">
+                Select a different School of Thought to recalculate your Qasr result.
+              </Text>
+            </View>
+
+            <View className="gap-3 mb-8">
+              {schools.map(school => {
+                const isSelected = tempSchool === school;
+                return (
+                  <Pressable
+                    key={school}
+                    onPress={() => setTempSchool(school)}
+                    className={`flex-row items-center justify-between p-4 rounded-xl border ${isSelected ? 'border-primary-deep-teal bg-main' : 'border-line bg-surface'}`}
+                  >
+                    <Text
+                      className={`text-body font-medium ${isSelected ? 'text-primary-deep-teal' : 'text-content-primary'}`}
+                    >
+                      {school}
+                    </Text>
+                    <View
+                      className={`w-5 h-5 rounded-full border-2 items-center justify-center ${isSelected ? 'border-primary-deep-teal' : 'border-content-secondary'}`}
+                    >
+                      {isSelected && (
+                        <View className="w-2.5 h-2.5 rounded-full bg-primary-deep-teal" />
+                      )}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <View className="flex-row gap-3">
+              <Pressable
+                onPress={() => setModalVisible(false)}
+                className="flex-1 min-h-12 items-center justify-center rounded-lg bg-surface border border-line"
+              >
+                <Text className="font-semibold text-content-primary">Cancel</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleRecalculate}
+                className="flex-1 min-h-12 items-center justify-center rounded-lg bg-primary-deep-teal shadow-2"
+              >
+                <Text className="font-semibold text-white">Recalculate</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
