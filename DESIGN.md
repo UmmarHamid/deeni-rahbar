@@ -94,15 +94,15 @@ If fonts are not installed yet, design with these names but implementation may t
 
 ## Spacing
 
-Use an 8pt spacing rhythm:
+Use an 8pt (vw scaled) spacing rhythm:
 
 ```text
-xs   4
-sm   8
-md   16
-lg   20
-xl   24
-xxl  32
+xs   1.07vw (~4px)
+sm   2.13vw (~8px)
+md   4.27vw (~16px)
+lg   5.33vw (~20px)
+xl   6.40vw (~24px)
+xxl  8.53vw (~32px)
 ```
 
 Screens should breathe. Do not overpack information. Use sections, cards, and forms with enough vertical rhythm.
@@ -110,11 +110,11 @@ Screens should breathe. Do not overpack information. Use sections, cards, and fo
 ## Radius
 
 ```text
-sm   8    Inputs and chips
-md   12   Small components
-lg   16   Standard components
-xl   20   Default cards
-xxl  24   Large panels and sheets
+sm   2.13vw (~8px)    Inputs and chips
+md   3.20vw (~12px)   Small components
+lg   4.27vw (~16px)   Standard components
+xl   5.33vw (~20px)   Default cards
+xxl  6.40vw (~24px)   Large panels and sheets
 ```
 
 ## Elevation
