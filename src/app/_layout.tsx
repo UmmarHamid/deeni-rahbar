@@ -5,6 +5,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { useColorScheme, View } from 'react-native';
 import 'react-native-reanimated';
+import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated';
+
+// Disable the strict mode warnings caused by NativeWind
+configureReanimatedLogger({
+  level: ReanimatedLogLevel.warn,
+  strict: false,
+});
 
 import { AnimatedSplashScreen } from '@/components/AnimatedSplashScreen';
 import { AppProviders } from '@/providers/AppProviders';
