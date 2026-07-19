@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useCallback, useMemo, useState, forwardRef } from 'react';
+import { Pressable, Text, View, useColorScheme } from 'react-native';
+import { BottomSheetModal, BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
+import { Check } from 'lucide-react-native';
+import { tokens } from '@/theme';
 
 export const MADHHAB_OPTIONS = [
   { label: "Shafi'i", value: 'shafii' },
@@ -10,50 +12,90 @@ export const MADHHAB_OPTIONS = [
 ] as const;
 
 export type MadhhabSelectorSheetProps = {
-  visible: boolean;
   selectedMadhhab: string;
   onSelect: (madhhab: string) => void;
-  onClose: () => void;
   title?: string;
   description?: string;
   actionLabel?: string;
   showActions?: boolean;
 };
 
-export const MadhhabSelectorSheet = ({
-  visible,
-  selectedMadhhab,
-  onSelect,
-  onClose,
-  title = 'Select School of Thought',
-  description,
-  actionLabel = 'Select',
-  showActions = false,
-}: MadhhabSelectorSheetProps) => {
-  const insets = useSafeAreaInsets();
-  const [tempValue, setTempValue] = useState(selectedMadhhab);
+export const MadhhabSelectorSheet = forwardRef<BottomSheetModal, MadhhabSelectorSheetProps>(
+  (
+    {
+      selectedMadhhab,
+      onSelect,
+      title = 'Select School of Thought',
+      description,
+      actionLabel = 'Select',
+      showActions = false,
+    },
+    ref
+  ) => {
+    const colorScheme = useColorScheme();
+    const isDark = colorScheme === 'dark';
+    const [tempValue, setTempValue] = useState(selectedMadhhab);
 
-  const handleConfirm = () => {
-    onSelect(tempValue);
-    onClose();
-  };
+    const renderBackdrop = useCallback(
+      (props: any) => (
+        <BottomSheetBackdrop
+          {...props}
+          appearsOnIndex={0}
+          disappearsOnIndex={-1}
+          pressBehavior="close"
+          style={[
+            props.style,
+            { backgroundColor: isDark ? 'rgba(0, 0, 0, 0.7)' : 'rgba(20, 27, 43, 0.4)' },
+          ]}
+        />
+      ),
+      [isDark]
+    );
 
-  return (
-    <Modal
-      visible={visible}
-      transparent={true}
-      animationType="slide"
-      onRequestClose={onClose}
-      onShow={() => setTempValue(selectedMadhhab)}
-    >
-      <View className="flex-1 justify-end bg-black/50">
-        <Pressable className="absolute inset-0" onPress={onClose} />
-        <View
-          className="rounded-t-[24px] bg-surface px-5 pt-6 shadow-md dark:bg-dark-surface"
-          style={{ paddingBottom: Math.max(insets.bottom, 24) }}
+    const handleConfirm = () => {
+      onSelect(tempValue);
+      if (ref && 'current' in ref && ref.current) {
+        ref.current.dismiss();
+      }
+    };
+
+    const handleSelectOption = (value: string) => {
+      if (showActions) {
+        setTempValue(value);
+      } else {
+        onSelect(value);
+        if (ref && 'current' in ref && ref.current) {
+          ref.current.dismiss();
+        }
+      }
+    };
+
+    return (
+      <BottomSheetModal
+        ref={ref}
+        enableDynamicSizing={true}
+        backdropComponent={renderBackdrop}
+        onChange={index => {
+          if (index === 0) setTempValue(selectedMadhhab);
+        }}
+        backgroundStyle={{
+          backgroundColor: isDark ? tokens.colors.dark.bgSurface : tokens.colors.light.bgSurface,
+          borderRadius: 24,
+        }}
+        handleIndicatorStyle={{
+          backgroundColor: isDark
+            ? tokens.colors.dark.borderDefault
+            : tokens.colors.light.borderDefault,
+          opacity: 0.5,
+          width: 48,
+          height: 6,
+        }}
+      >
+        <BottomSheetView
+          style={{ flex: 1 }}
+          className="px-5 pt-2 pb-6 bg-surface dark:bg-dark-surface"
         >
           <View className="mb-6 items-center">
-            <View className="mb-6 h-1.5 w-12 rounded-full bg-surface-variant dark:bg-dark-surface-variant" />
             <Text className="mb-2 text-center text-h2 font-bold text-content-primary dark:text-dark-content-primary">
               {title}
             </Text>
@@ -64,10 +106,8 @@ export const MadhhabSelectorSheet = ({
             )}
           </View>
 
-          <View className="mb-8 gap-3">
+          <View className="mb-8 gap-3 flex-1">
             {MADHHAB_OPTIONS.map(option => {
-              // For QasrResultScreen, the value is Title Case strings like "Hanafi",
-              // but in our schema it's "hanafi". We can support both by comparing lowercase.
               const isSelected =
                 (showActions ? tempValue : selectedMadhhab)?.toLowerCase() ===
                   option.value.toLowerCase() ||
@@ -77,37 +117,31 @@ export const MadhhabSelectorSheet = ({
               return (
                 <Pressable
                   key={option.value}
-                  onPress={() => {
-                    // Always set temp value just in case
-                    setTempValue(option.value);
-                    if (!showActions) {
-                      onSelect(option.value);
-                      onClose();
-                    }
-                  }}
+                  onPress={() => handleSelectOption(option.value)}
                   className={`flex-row items-center justify-between rounded-xl border p-4 ${
                     isSelected
-                      ? 'border-primary-deep-teal bg-primary-deep-teal/10'
+                      ? 'border-primary-deep-teal bg-primary-deep-teal/5'
                       : 'border-line bg-main dark:border-dark-line dark:bg-dark-main'
                   }`}
                 >
                   <Text
-                    className={`text-body font-medium ${
+                    className={`text-body ${
                       isSelected
-                        ? 'text-primary-deep-teal'
+                        ? 'font-bold text-primary-deep-teal'
                         : 'text-content-primary dark:text-dark-content-primary'
                     }`}
                   >
                     {option.label}
                   </Text>
+
                   <View
-                    className={`h-5 w-5 items-center justify-center rounded-full border-2 ${
-                      isSelected ? 'border-primary-deep-teal' : 'border-content-secondary'
+                    className={`h-6 w-6 items-center justify-center rounded-full border ${
+                      isSelected
+                        ? 'border-primary-deep-teal bg-primary-deep-teal'
+                        : 'border-line dark:border-dark-line'
                     }`}
                   >
-                    {isSelected && (
-                      <View className="h-2.5 w-2.5 rounded-full bg-primary-deep-teal" />
-                    )}
+                    {isSelected && <Check color="white" size={14} />}
                   </View>
                 </Pressable>
               );
@@ -115,25 +149,17 @@ export const MadhhabSelectorSheet = ({
           </View>
 
           {showActions && (
-            <View className="mt-4 flex-row gap-3">
-              <Pressable
-                onPress={onClose}
-                className="min-h-12 flex-1 items-center justify-center rounded-lg border border-line bg-surface dark:border-dark-line dark:bg-dark-surface"
-              >
-                <Text className="font-semibold text-content-primary dark:text-dark-content-primary">
-                  Cancel
-                </Text>
-              </Pressable>
-              <Pressable
-                onPress={handleConfirm}
-                className="min-h-12 flex-1 items-center justify-center rounded-lg bg-primary-deep-teal shadow-sm"
-              >
-                <Text className="font-semibold text-white">{actionLabel}</Text>
-              </Pressable>
-            </View>
+            <Pressable
+              onPress={handleConfirm}
+              className="w-full items-center justify-center rounded-full bg-primary-deep-teal py-4 mt-auto"
+            >
+              <Text className="font-semibold text-white">{actionLabel}</Text>
+            </Pressable>
           )}
-        </View>
-      </View>
-    </Modal>
-  );
-};
+        </BottomSheetView>
+      </BottomSheetModal>
+    );
+  }
+);
+
+MadhhabSelectorSheet.displayName = 'MadhhabSelectorSheet';

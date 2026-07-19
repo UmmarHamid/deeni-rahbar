@@ -9,7 +9,9 @@ const NotFoundScreen = () => {
       <Stack.Screen options={{ title: 'Not Found' }} />
       <Screen scroll={false}>
         <View className="flex-1 justify-center gap-4">
-          <Text className="text-h1 font-bold text-content-primary">Screen not found</Text>
+          <Text className="text-h1 font-bold text-content-primary dark:text-dark-content-primary">
+            Screen not found
+          </Text>
           <Text className="text-body text-content-secondary">
             This route is not part of the Deeni Rahbar app shell yet.
           </Text>

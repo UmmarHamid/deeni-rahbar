@@ -28,13 +28,17 @@ export const PrayerAdjustmentRow = ({
     >
       <View className="flex-row items-center gap-3">
         <Icon size={20} color={iconColor} />
-        <Text className="font-bold text-content-primary">{prayerName}</Text>
+        <Text className="font-bold text-content-primary dark:text-dark-content-primary">
+          {prayerName}
+        </Text>
       </View>
       <View className="flex-row items-center gap-4">
         <Text className="text-small font-medium text-content-secondary">{rakat}</Text>
         <View
           className={`px-2 py-0.5 rounded-full ${
-            isShortened ? 'bg-semantic-success/20' : 'bg-surface-variant'
+            isShortened
+              ? 'bg-semantic-success/20'
+              : 'bg-surface-variant dark:bg-dark-surface-variant'
           }`}
         >
           <Text

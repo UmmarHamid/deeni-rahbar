@@ -2,6 +2,7 @@ import { Link, Slot, usePathname } from 'expo-router';
 import { Home, Settings } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useColorScheme } from 'nativewind';
 
 import { tokens } from '@/theme';
 
@@ -23,9 +24,10 @@ const tabs = [
 const TabLayout = () => {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
+  const { colorScheme } = useColorScheme();
 
   return (
-    <View className="min-h-full flex-1 bg-main">
+    <View className="min-h-full flex-1 bg-main dark:bg-dark-main">
       <Slot />
 
       <View
@@ -34,14 +36,16 @@ const TabLayout = () => {
         pointerEvents="box-none"
       >
         <View
-          className="h-16 w-[65%] min-w-[240px] flex-row items-center justify-between rounded-full border border-line bg-surface px-2"
+          className="h-16 w-[65%] min-w-[240px] flex-row items-center justify-between rounded-full border border-line bg-surface px-2 dark:border-dark-line dark:bg-dark-surface"
           style={tokens.elevation.level3.native}
         >
           {tabs.map(tab => {
             const isActive = tab.match(pathname);
             const color = isActive
               ? tokens.colors.primary.deepTeal
-              : tokens.colors.light.textSecondary;
+              : colorScheme === 'dark'
+                ? tokens.colors.dark.textSecondary
+                : tokens.colors.light.textSecondary;
             const Icon = tab.icon;
 
             return (

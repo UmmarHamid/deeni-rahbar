@@ -44,13 +44,15 @@ export const QurbaniEligibilityForm = () => {
     <View className="gap-4">
       {fields.map(field => (
         <View key={field.name} className="gap-2">
-          <Text className="text-small font-semibold text-content-primary">{field.label}</Text>
+          <Text className="text-small font-semibold text-content-primary dark:text-dark-content-primary">
+            {field.label}
+          </Text>
           <Controller
             control={control}
             name={field.name}
             render={({ field: { onBlur, onChange, value } }) => (
               <TextInput
-                className="min-h-12 rounded-sm border border-line bg-surface px-md py-sm text-body text-content-primary"
+                className="min-h-12 rounded-sm border border-line bg-surface px-md py-sm text-body text-content-primary dark:border-dark-line dark:bg-dark-surface dark:text-dark-content-primary"
                 inputMode="decimal"
                 onBlur={onBlur}
                 onChangeText={onChange}
@@ -73,12 +75,16 @@ export const QurbaniEligibilityForm = () => {
       </Pressable>
 
       {result ? (
-        <View className="gap-2 rounded-xl border border-line bg-surface p-lg">
-          <Text className="text-small font-semibold text-content-secondary">Estimated result</Text>
-          <Text className="text-h3 font-bold text-content-primary">
+        <View className="gap-2 rounded-xl border border-line bg-surface p-lg dark:border-dark-line dark:bg-dark-surface">
+          <Text className="text-small font-semibold text-content-secondary dark:text-dark-content-secondary">
+            Estimated result
+          </Text>
+          <Text className="text-h3 font-bold text-content-primary dark:text-dark-content-primary">
             {result.isLikelyEligible ? 'Likely eligible' : 'Likely not eligible'}
           </Text>
-          <Text className="text-small text-content-secondary">{result.explanation}</Text>
+          <Text className="text-small text-content-secondary dark:text-dark-content-secondary">
+            {result.explanation}
+          </Text>
         </View>
       ) : null}
     </View>

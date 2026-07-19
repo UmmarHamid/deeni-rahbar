@@ -4,7 +4,7 @@ import * as Location from 'expo-location';
 import { distance } from '@turf/distance';
 import { point } from '@turf/helpers';
 import { useRouter } from 'expo-router';
-import { BookOpen, Calendar, MapPin, Minus, Plus } from 'lucide-react-native';
+import { BookOpen, Calendar, ChevronDown, MapPin, Minus, Plus } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, Text, TextInput, View, Alert } from 'react-native';
@@ -32,8 +32,8 @@ const defaultValues: QasrEligibilityFormValues = {
 
 export const QasrEligibilityForm = () => {
   const router = useRouter();
-  const [isMadhhabModalOpen, setIsMadhhabModalOpen] = useState(false);
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const madhhabSheetRef = useRef<BottomSheetModal>(null);
   const [activeLocationField, setActiveLocationField] = useState<
     'startingLocation' | 'destination' | null
   >(null);
@@ -52,9 +52,11 @@ export const QasrEligibilityForm = () => {
     resolver: zodResolver(qasrEligibilitySchema),
   });
 
+  const setCalculation = useQasrStore(state => state.setCalculation);
+
   const onSubmit = (data: QasrEligibilityInput) => {
     const result = estimateQasrEligibility(data);
-    useQasrStore.getState().setCalculation(data, result);
+    setCalculation(data, result);
     router.push('/qasr/result');
   };
 
@@ -206,7 +208,7 @@ export const QasrEligibilityForm = () => {
                   name="oneWayDistanceKm"
                   render={({ field: { onBlur, onChange, value } }) => (
                     <TextInput
-                      className={`h-10 w-24 rounded-lg border bg-main px-2 text-right font-semibold text-content-primary focus:border-primary-deep-teal dark:bg-dark-main dark:text-dark-content-primary ${
+                      className={`h-12 w-24 py-1 rounded-lg border bg-main px-2 text-right font-semibold text-content-primary focus:border-primary-deep-teal dark:bg-dark-main dark:text-dark-content-primary ${
                         errors.oneWayDistanceKm
                           ? 'border-semantic-error'
                           : 'border-line dark:border-dark-line'
@@ -259,11 +261,11 @@ export const QasrEligibilityForm = () => {
                 <Minus color={tokens.colors.light.textSecondary} size={24} />
               </Pressable>
 
-              <View className="items-center">
-                <Text className="text-display font-bold text-content-primary dark:text-dark-content-primary">
+              <View className="items-center justify-center">
+                <Text className="text-h1 font-bold text-content-primary dark:text-dark-content-primary leading-tight">
                   {String(value || 0)}
                 </Text>
-                <Text className="text-caption leading-none text-content-secondary dark:text-dark-content-secondary">
+                <Text className="text-caption mt-1 text-content-secondary dark:text-dark-content-secondary">
                   Days
                 </Text>
               </View>
@@ -295,16 +297,12 @@ export const QasrEligibilityForm = () => {
 
         <Pressable
           className="h-14 w-full flex-row items-center justify-between rounded-xl border border-line bg-surface px-4 shadow-sm active:opacity-80 dark:border-dark-line dark:bg-dark-surface"
-          onPress={() => setIsMadhhabModalOpen(true)}
+          onPress={() => madhhabSheetRef.current?.present()}
         >
           <Text className="font-semibold text-content-primary dark:text-dark-content-primary">
             {madhhabLabel}
           </Text>
-          <Plus
-            color={tokens.colors.light.textSecondary}
-            size={20}
-            style={{ transform: [{ rotate: '45deg' }] }}
-          />
+          <ChevronDown color={tokens.colors.light.textSecondary} size={20} />
         </Pressable>
       </View>
 
@@ -318,11 +316,11 @@ export const QasrEligibilityForm = () => {
       </Pressable>
 
       <MadhhabSelectorSheet
-        visible={isMadhhabModalOpen}
+        ref={madhhabSheetRef}
         selectedMadhhab={selectedMadhhab}
-        onSelect={madhhab => setValue('madhhab', madhhab as QasrEligibilityInput['madhhab'])}
-        onClose={() => setIsMadhhabModalOpen(false)}
-        title="Select your Madhhab"
+        onSelect={madhhab => {
+          setValue('madhhab', madhhab as 'hanafi' | 'shafii' | 'maliki' | 'hanbali');
+        }}
       />
 
       <LocationSelector
