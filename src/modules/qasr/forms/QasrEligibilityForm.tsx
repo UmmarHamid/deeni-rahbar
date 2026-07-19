@@ -1,25 +1,25 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as Location from 'expo-location';
 import { distance } from '@turf/distance';
 import { point } from '@turf/helpers';
+import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { BookOpen, Calendar, ChevronDown, MapPin, Minus, Plus } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, Text, TextInput, View, Alert } from 'react-native';
+import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 
 import { tokens } from '@/theme';
 import { LocationSelector } from '../components/LocationSelector';
-import { MadhhabSelectorSheet, MADHHAB_OPTIONS } from '../components/MadhhabSelectorSheet';
+import { MADHHAB_OPTIONS, MadhhabSelectorSheet } from '../components/MadhhabSelectorSheet';
 import { LocationResult } from '../queries/useLocationSearch';
 
+import { estimateQasrEligibility } from '../engine/qasr.engine';
 import {
   QasrEligibilityFormValues,
   QasrEligibilityInput,
   qasrEligibilitySchema,
 } from '../schemas/qasr.schema';
-import { estimateQasrEligibility } from '../engine/qasr.engine';
 import { useQasrStore } from '../state/qasr.store';
 
 const defaultValues: QasrEligibilityFormValues = {
@@ -84,6 +84,20 @@ export const QasrEligibilityForm = () => {
           }
           const currentLocation = await Location.getCurrentPositionAsync({});
           coords = { lat: currentLocation.coords.latitude, lon: currentLocation.coords.longitude };
+
+          try {
+            const geocode = await Location.reverseGeocodeAsync({
+              latitude: coords.lat,
+              longitude: coords.lon,
+            });
+            if (geocode && geocode.length > 0) {
+              const place = geocode[0];
+              valueName =
+                place.city || place.subregion || place.region || place.name || 'Current Location';
+            }
+          } catch {
+            // Silently fall back to 'Current Location' - Android emulators often fail here
+          }
         } catch {
           Alert.alert(
             'Location Error',
@@ -151,7 +165,7 @@ export const QasrEligibilityForm = () => {
                           : 'text-content-secondary dark:text-dark-content-secondary'
                       }`}
                     >
-                      {value || 'e.g. London'}
+                      {value || 'e.g., Srinagar'}
                     </Text>
                   </View>
                 )}
@@ -186,7 +200,7 @@ export const QasrEligibilityForm = () => {
                           : 'text-content-secondary dark:text-dark-content-secondary'
                       }`}
                     >
-                      {value || 'e.g. Manchester'}
+                      {value || 'e.g., Islamabad'}
                     </Text>
                   </View>
                 )}
@@ -261,11 +275,28 @@ export const QasrEligibilityForm = () => {
                 <Minus color={tokens.colors.light.textSecondary} size={24} />
               </Pressable>
 
-              <View className="items-center justify-center">
-                <Text className="text-h1 font-bold text-content-primary dark:text-dark-content-primary leading-tight">
-                  {String(value || 0)}
-                </Text>
-                <Text className="text-caption mt-1 text-content-secondary dark:text-dark-content-secondary">
+              <View className="items-center justify-center min-w-[80px]">
+                <TextInput
+                  className="text-h1 font-bold text-content-primary dark:text-dark-content-primary p-0  m-0 text-center"
+                  keyboardType="number-pad"
+                  value={value !== undefined && value !== null ? String(value) : ''}
+                  onChangeText={val => {
+                    if (val === '') {
+                      onChange(0);
+                    } else {
+                      const parsed = parseInt(val, 10);
+                      if (!isNaN(parsed)) {
+                        onChange(Math.max(0, parsed));
+                      }
+                    }
+                  }}
+                  placeholder="0"
+                  placeholderTextColor={tokens.colors.light.textSecondary}
+                  selectTextOnFocus
+                  maxLength={3}
+                  testID="qasr-duration-input"
+                />
+                <Text className="text-caption text-content-secondary dark:text-dark-content-secondary -mt-1">
                   Days
                 </Text>
               </View>
@@ -287,7 +318,7 @@ export const QasrEligibilityForm = () => {
       </View>
 
       {/* Madhhab Selection */}
-      <View>
+      <View className="rounded-xl border border-line bg-surface p-5 shadow-sm dark:border-dark-line dark:bg-dark-surface">
         <View className="mb-4 flex-row items-center gap-2">
           <BookOpen color={tokens.colors.primary.deepTeal} size={20} />
           <Text className="text-h3 font-semibold text-content-primary dark:text-dark-content-primary">
@@ -296,7 +327,7 @@ export const QasrEligibilityForm = () => {
         </View>
 
         <Pressable
-          className="h-14 w-full flex-row items-center justify-between rounded-xl border border-line bg-surface px-4 shadow-sm active:opacity-80 dark:border-dark-line dark:bg-dark-surface"
+          className="h-14 w-full flex-row items-center justify-between rounded-xl border border-line bg-main px-4 shadow-sm active:opacity-80 dark:border-dark-line dark:bg-dark-main"
           onPress={() => madhhabSheetRef.current?.present()}
         >
           <Text className="font-semibold text-content-primary dark:text-dark-content-primary">
@@ -326,6 +357,7 @@ export const QasrEligibilityForm = () => {
       <LocationSelector
         bottomSheetModalRef={bottomSheetModalRef}
         onLocationSelect={handleLocationSelect}
+        activeField={activeLocationField}
       />
     </View>
   );

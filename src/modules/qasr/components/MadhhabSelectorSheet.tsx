@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo, useState, forwardRef } from 'react';
-import { Pressable, Text, View, useColorScheme } from 'react-native';
+import React, { useCallback, useState, forwardRef, useEffect } from 'react';
+import { Pressable, Text, View, useColorScheme, BackHandler } from 'react-native';
 import { BottomSheetModal, BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
 import { Check } from 'lucide-react-native';
 import { tokens } from '@/theme';
@@ -35,6 +35,19 @@ export const MadhhabSelectorSheet = forwardRef<BottomSheetModal, MadhhabSelector
     const colorScheme = useColorScheme();
     const isDark = colorScheme === 'dark';
     const [tempValue, setTempValue] = useState(selectedMadhhab);
+    const [isOpen, setIsOpen] = useState(false);
+
+    useEffect(() => {
+      if (!isOpen) return;
+      const backAction = () => {
+        if (ref && 'current' in ref && ref.current) {
+          ref.current.dismiss();
+        }
+        return true;
+      };
+      const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+      return () => backHandler.remove();
+    }, [isOpen, ref]);
 
     const renderBackdrop = useCallback(
       (props: any) => (
@@ -76,6 +89,7 @@ export const MadhhabSelectorSheet = forwardRef<BottomSheetModal, MadhhabSelector
         enableDynamicSizing={true}
         backdropComponent={renderBackdrop}
         onChange={index => {
+          setIsOpen(index >= 0);
           if (index === 0) setTempValue(selectedMadhhab);
         }}
         backgroundStyle={{

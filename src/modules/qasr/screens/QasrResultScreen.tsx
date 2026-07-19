@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useRef, useState } from 'react';
 
 import { useRouter } from 'expo-router';
 import {
@@ -8,10 +8,12 @@ import {
   Check,
   ChevronDown,
   ChevronLeft,
+  ChevronUp,
   Home,
   Info,
   MapPin,
   Moon,
+  Pencil,
   Sun,
   Sunrise,
   Sunset,
@@ -20,11 +22,11 @@ import {
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MadhhabSelectorSheet, MADHHAB_OPTIONS } from '../components/MadhhabSelectorSheet';
+import { tokens } from '@/theme';
+import { MADHHAB_OPTIONS, MadhhabSelectorSheet } from '../components/MadhhabSelectorSheet';
 import { PrayerAdjustmentRow } from '../components/PrayerAdjustmentRow';
 import { estimateQasrEligibility } from '../engine/qasr.engine';
 import { useQasrStore } from '../state/qasr.store';
-import { tokens } from '@/theme';
 
 export const QasrResultScreen = () => {
   const router = useRouter();
@@ -81,46 +83,29 @@ export const QasrResultScreen = () => {
             Eligibility Result
           </Text>
         </View>
-
-        {/* School of Thought Selector */}
-        <Pressable
-          onPress={() => madhhabSheetRef.current?.present()}
-          className={`flex-row items-center rounded-full border px-4 py-2 active:opacity-80 ${statusBorder}`}
-        >
-          <BookOpen size={18} className={statusTextColor} />
-          <Text className="mx-2 text-small font-semibold text-content-primary dark:text-dark-content-primary">
-            {madhhabLabel}
-          </Text>
-          <ChevronDown size={16} className="text-content-secondary" />
-        </Pressable>
       </View>
 
       <ScrollView contentContainerClassName="flex-grow px-5 pt-4 pb-12 gap-6" className="flex-1">
         {/* Status Card */}
         <View className="bg-surface rounded-xl p-lg border border-line shadow-1 dark:bg-dark-surface dark:border-dark-line">
-          <View className="flex-row items-start gap-4">
+          <View className="flex-row items-center gap-4">
             {/* Status Icon */}
             <View
-              className={`w-12 h-12 rounded-full ${statusColor} items-center justify-center shrink-0`}
+              className={`w-10 h-10 rounded-full ${statusColor} items-center justify-center shrink-0`}
             >
               {isEligible ? (
-                <Check size={28} color="white" strokeWidth={3} />
+                <Check size={24} color="white" strokeWidth={3} />
               ) : (
-                <X size={28} color="white" strokeWidth={3} />
+                <X size={24} color="white" strokeWidth={3} />
               )}
             </View>
 
             {/* Content */}
-            <View className="flex-1 gap-2 pt-1">
-              <Text className="text-h2 font-bold text-content-primary leading-tight dark:text-dark-content-primary">
+            <View className="flex-1">
+              <Text className="text-h3 font-bold text-content-primary leading-tight dark:text-dark-content-primary">
                 {isEligible
                   ? 'You are eligible for Qasr Prayer'
                   : 'You are NOT eligible for Qasr Prayer'}
-              </Text>
-
-              <Text className="text-small text-content-secondary leading-relaxed">
-                Based on your travel distance of {lastInput.oneWayDistanceKm}km and{' '}
-                {lastInput.intendedStayDays}-day stay.
               </Text>
             </View>
           </View>
@@ -154,40 +139,98 @@ export const QasrResultScreen = () => {
               </View>
             </View>
 
-            <View className="items-center flex-1">
+            <View className="items-center gap-2 flex-1">
               <Pressable
                 onPress={() => madhhabSheetRef.current?.present()}
-                className={`items-center w-full rounded-xl border border-dashed pt-3 pb-3 -mt-3 -mb-3 ${statusBorder}`}
+                className="items-center w-full"
                 hitSlop={8}
               >
-                {/* Icon */}
-                <View
-                  className={`w-10 h-10 ${statusColor} rounded-full items-center justify-center mb-2`}
-                >
-                  <BookOpen size={20} color="white" />
+                {/* Icon with Edit Badge */}
+                <View className="relative">
+                  <View
+                    className={`w-10 h-10 ${statusColor} rounded-full items-center justify-center`}
+                  >
+                    <BookOpen size={20} color="white" />
+                  </View>
+                  <View className="absolute -top-5 -right-5 bg-surface dark:bg-dark-surface rounded-full p-[2px]">
+                    <View
+                      className={`rounded-full p-1 ${statusBorder} flex-1 flex-row items-center gap-1`}
+                    >
+                      <Pencil size={10} className={statusTextColor} />
+                      <Text className="text-xs">edit</Text>
+                    </View>
+                  </View>
                 </View>
-                {/* Label */}
-                <Text className="text-[10px] uppercase font-semibold tracking-wider text-content-secondary">
-                  Madhhab
-                </Text>
 
-                {/* Value */}
-                <Text className="text-small font-bold text-content-primary mt-1 dark:text-dark-content-primary">
-                  {madhhabLabel}
-                </Text>
-
-                {/* Action Text */}
-                <Text className={`text-[12px] font-semibold mt-1 ${statusTextColor}`}>Change</Text>
+                {/* Content */}
+                <View className="items-center mt-2">
+                  <Text className="text-[10px] uppercase font-semibold tracking-wider text-content-secondary">
+                    Madhhab
+                  </Text>
+                  <Text className="text-small font-bold text-content-primary dark:text-dark-content-primary">
+                    {madhhabLabel}
+                  </Text>
+                </View>
               </Pressable>
             </View>
           </View>
 
-          {/* Disclaimer Text */}
-          <View className="flex-row gap-3 bg-surface-variant rounded-lg border border-line p-3 mt-6 dark:bg-dark-surface-variant dark:border-dark-line">
-            <Info size={16} className="text-content-secondary mt-0.5" />
-            <Text className="text-[11px] text-content-secondary leading-normal flex-1">
-              This estimate is guidance only. Please consult a qualified scholar for complex cases.
-            </Text>
+          {/* Why this result? Accordion */}
+          <View className="mt-6 pt-4 border-t border-line dark:border-dark-line">
+            <Pressable
+              className="flex-row items-center justify-between"
+              onPress={() => setShowExplanation(!showExplanation)}
+            >
+              <View className="flex-row items-center gap-2">
+                <Info size={18} className="text-content-secondary" />
+                <Text className="font-semibold text-content-primary dark:text-dark-content-primary">
+                  Why this result?
+                </Text>
+              </View>
+              {showExplanation ? (
+                <ChevronUp size={20} className="text-content-secondary" />
+              ) : (
+                <ChevronDown size={20} className="text-content-secondary" />
+              )}
+            </Pressable>
+
+            {showExplanation && (
+              <View className="pt-4">
+                {isEligible ? (
+                  <>
+                    <Text className="font-semibold text-semantic-success mb-2 text-sm">
+                      Reasons:
+                    </Text>
+                    {lastResult.reasons.map((r, i) => (
+                      <Text
+                        key={i}
+                        className="text-[12px] text-content-secondary leading-relaxed mb-1"
+                      >
+                        • {r}
+                      </Text>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    <Text className="font-semibold text-semantic-error mb-2 text-sm">
+                      Review Notes:
+                    </Text>
+                    {lastResult.reviewNotes.map((r, i) => (
+                      <Text
+                        key={i}
+                        className="text-[12px] text-content-secondary leading-relaxed mb-1"
+                      >
+                        • {r}
+                      </Text>
+                    ))}
+                  </>
+                )}
+                <Text className="text-[11px] text-content-secondary leading-normal mt-3 italic">
+                  This estimate is guidance only. Please consult a qualified scholar for complex
+                  cases.
+                </Text>
+              </View>
+            )}
           </View>
         </View>
 
@@ -232,70 +275,6 @@ export const QasrResultScreen = () => {
               hasBorder={false}
             />
           </View>
-        </View>
-
-        {/* Explanation Card */}
-        <View className="bg-surface rounded-xl shadow-1 border border-line overflow-hidden dark:bg-dark-surface dark:border-dark-line">
-          <Pressable
-            className="flex-row gap-2 items-start p-4"
-            onPress={() => setShowExplanation(!showExplanation)}
-          >
-            {/* Info Icon */}
-            <View className="w-10 h-10 bg-surface-variant rounded-full items-center justify-center mr-4 shrink-0 dark:bg-dark-surface-variant">
-              <Info size={24} className="text-content-secondary" />
-            </View>
-
-            {/* Content */}
-            <View className="flex-1">
-              <View className="flex-row items-center justify-between mb-1">
-                <Text className="font-bold text-content-primary dark:text-dark-content-primary">
-                  Why this result?
-                </Text>
-                <ChevronDown
-                  size={20}
-                  className="text-content-secondary"
-                  style={{ transform: [{ rotate: showExplanation ? '0deg' : '-90deg' }] }}
-                />
-              </View>
-              {!showExplanation && (
-                <Text className="text-[12px] text-content-secondary leading-relaxed">
-                  Tap to see the detailed rules and reasons.
-                </Text>
-              )}
-            </View>
-          </Pressable>
-
-          {showExplanation && (
-            <View className="px-4 pb-4 pt-2 border-t border-line ml-16 dark:border-dark-line">
-              {isEligible ? (
-                <>
-                  <Text className="font-semibold text-semantic-success mb-2 text-sm">Reasons:</Text>
-                  {lastResult.reasons.map((r, i) => (
-                    <Text
-                      key={i}
-                      className="text-[12px] text-content-secondary leading-relaxed mb-1"
-                    >
-                      • {r}
-                    </Text>
-                  ))}
-                </>
-              ) : (
-                <>
-                  <Text className="font-semibold text-semantic-error mb-2 text-sm">
-                    Review Notes:
-                  </Text>
-                  {lastResult.reviewNotes.map((r, i) => (
-                    <Text
-                      key={i}
-                      className="text-[12px] text-content-secondary leading-relaxed mb-1"
-                    >
-                      • {r}
-                    </Text>
-                  ))}
-                </>
-              )}
-            </View>
-          )}
         </View>
 
         {/* Primary Actions */}

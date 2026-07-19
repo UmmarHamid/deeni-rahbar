@@ -1,43 +1,108 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, useColorScheme } from 'react-native';
+import * as Location from 'expo-location';
+import { tokens } from '@/theme';
 import {
-  BottomSheetModal,
   BottomSheetBackdrop,
-  BottomSheetTextInput,
+  BottomSheetModal,
   BottomSheetScrollView,
+  BottomSheetTextInput,
 } from '@gorhom/bottom-sheet';
 import {
-  MapPin,
-  Search,
-  Navigation,
-  Lock,
-  SlidersHorizontal,
   ChevronRight,
+  Lock,
+  MapPin,
+  Navigation,
+  Search,
+  SlidersHorizontal,
 } from 'lucide-react-native';
-import { useLocationSearch, LocationResult } from '../queries/useLocationSearch';
-import { tokens } from '@/theme';
+import React, { useCallback, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  BackHandler,
+  Text,
+  TouchableOpacity,
+  useColorScheme,
+  View,
+} from 'react-native';
+import { LocationResult, useLocationSearch } from '../queries/useLocationSearch';
 
 interface LocationSelectorProps {
   bottomSheetModalRef: React.RefObject<BottomSheetModal | null>;
   onLocationSelect: (
     location: LocationResult | { type: 'current_location' }
   ) => void | Promise<void>;
+  activeField: 'startingLocation' | 'destination' | null;
 }
 
 export const LocationSelector: React.FC<LocationSelectorProps> = ({
   bottomSheetModalRef,
   onLocationSelect,
+  activeField,
 }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
-  const [searchQuery, setSearchQuery] = useState('');
+
+  const [queries, setQueries] = useState<Record<string, string>>({});
+  const searchQuery = activeField ? queries[activeField] || '' : '';
+
   const [debouncedQuery, setDebouncedQuery] = useState('');
-  const snapPoints = useMemo(() => ['50%', '90%'], []);
+  const snapPoints = useMemo(() => ['60%', '90%'], []);
+  const [isOpen, setIsOpen] = useState(false);
+  const [currentLocationName, setCurrentLocationName] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+
+    let isMounted = true;
+    const fetchLocationName = async () => {
+      try {
+        const { status } = await Location.getForegroundPermissionsAsync();
+        if (status === 'granted') {
+          const location = await Location.getCurrentPositionAsync({
+            accuracy: Location.Accuracy.Lowest,
+          });
+          const geocode = await Location.reverseGeocodeAsync({
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          });
+          if (isMounted && geocode && geocode.length > 0) {
+            const place = geocode[0];
+            const name = place.city || place.subregion || place.region || place.name;
+            if (name) {
+              setCurrentLocationName(name);
+            }
+          }
+        }
+      } catch {
+        // silently fail
+      }
+    };
+    fetchLocationName();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen]);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const backAction = () => {
+      bottomSheetModalRef.current?.dismiss();
+      return true;
+    };
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    return () => backHandler.remove();
+  }, [isOpen, bottomSheetModalRef]);
 
   React.useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery), 800);
     return () => clearTimeout(timer);
   }, [searchQuery]);
+
+  const handleSearchChange = (text: string) => {
+    if (activeField) {
+      setQueries(prev => ({ ...prev, [activeField]: text }));
+    }
+  };
 
   const { data: searchResults, isLoading } = useLocationSearch(debouncedQuery);
 
@@ -75,8 +140,8 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
       index={1}
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
+      onChange={index => setIsOpen(index >= 0)}
       backgroundStyle={{
-        backgroundColor: isDark ? tokens.colors.dark.bgSurface : tokens.colors.light.bgSurface,
         borderRadius: 24,
       }}
       handleIndicatorStyle={{
@@ -124,7 +189,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
                 isDark ? tokens.colors.dark.textSecondary : tokens.colors.light.textSecondary
               }
               value={searchQuery}
-              onChangeText={setSearchQuery}
+              onChangeText={handleSearchChange}
             />
             <View className="absolute right-4 z-10">
               <TouchableOpacity>
@@ -147,9 +212,16 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
           >
             <View className="flex-row items-center gap-4">
               <Navigation size={24} color={tokens.colors.primary.deepTeal} strokeWidth={2.5} />
-              <Text className="font-body-md text-[16px] text-secondary font-semibold">
-                Use Current Location
-              </Text>
+              <View>
+                <Text className="font-body-md text-[16px] text-secondary font-semibold">
+                  Use Current Location
+                </Text>
+                {currentLocationName && (
+                  <Text className="font-body-sm text-[13px] text-on-surface-variant mt-0.5">
+                    {currentLocationName}
+                  </Text>
+                )}
+              </View>
             </View>
             <ChevronRight size={24} color={tokens.colors.primary.deepTeal} />
           </TouchableOpacity>

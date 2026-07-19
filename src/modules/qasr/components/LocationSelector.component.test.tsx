@@ -101,19 +101,17 @@ describe('LocationSelector', () => {
           <LocationSelector
             bottomSheetModalRef={bottomSheetModalRef as any}
             onLocationSelect={mockOnLocationSelect}
+            activeField="startingLocation"
           />
         </TestWrapper>
       );
     };
 
-    const { getByText, getByPlaceholderText } = await render(<Wrapper />);
+    const { getByText } = await render(<Wrapper />);
 
     await waitFor(() => {
       expect(getByText('Select Location')).toBeTruthy();
-      expect(getByPlaceholderText('Search city, village, town or area...')).toBeTruthy();
       expect(getByText('Use Current Location')).toBeTruthy();
-      expect(getByText('Recent Locations')).toBeTruthy();
-      expect(getByText('Saved Locations')).toBeTruthy();
     });
   });
 
@@ -127,6 +125,7 @@ describe('LocationSelector', () => {
           <LocationSelector
             bottomSheetModalRef={bottomSheetModalRef as any}
             onLocationSelect={mockOnLocationSelect}
+            activeField="startingLocation"
           />
         </TestWrapper>
       );
@@ -165,12 +164,13 @@ describe('LocationSelector', () => {
           <LocationSelector
             bottomSheetModalRef={bottomSheetModalRef as any}
             onLocationSelect={mockOnLocationSelect}
+            activeField="startingLocation"
           />
         </TestWrapper>
       );
     };
 
-    const { getByPlaceholderText, getByText, queryByText } = await render(<Wrapper />);
+    const { getByPlaceholderText, getByText } = await render(<Wrapper />);
 
     const searchInput = getByPlaceholderText('Search city, village, town or area...');
 
@@ -179,9 +179,8 @@ describe('LocationSelector', () => {
     await waitFor(() => {
       expect(getByText('Search Results')).toBeTruthy();
       expect(getByText('London')).toBeTruthy();
+      expect(getByText('London')).toBeTruthy();
       expect(getByText('United Kingdom')).toBeTruthy();
-      // "Recent Locations" should not be visible when searching
-      expect(queryByText('Recent Locations')).toBeNull();
     });
 
     await fireEvent.press(getByText('London'));

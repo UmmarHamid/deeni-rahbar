@@ -8,6 +8,50 @@ jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
 }));
 
+jest.mock('@gorhom/bottom-sheet', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const reactNative = require('react-native');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const React = require('react');
+  const { View } = reactNative;
+  const MockBottomSheetModal = React.forwardRef((props: any, _ref: any) => {
+    React.useImperativeHandle(_ref, () => ({
+      present: jest.fn(),
+      dismiss: jest.fn(),
+    }));
+    return <View {...props} />;
+  });
+  MockBottomSheetModal.displayName = 'MockBottomSheetModal';
+  return {
+    BottomSheetModal: MockBottomSheetModal,
+  };
+});
+
+jest.mock('../components/MadhhabSelectorSheet', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const reactNative = require('react-native');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const React = require('react');
+  const { View, Pressable, Text } = reactNative;
+  const MockMadhhabSelectorSheet = React.forwardRef(({ onSelect }: any, _ref: any) => (
+    <View testID="madhhab-selector-mock">
+      <Pressable testID="select-hanafi" onPress={() => onSelect('hanafi')}>
+        <Text>Hanafi</Text>
+      </Pressable>
+    </View>
+  ));
+  MockMadhhabSelectorSheet.displayName = 'MockMadhhabSelectorSheet';
+  return {
+    MADHHAB_OPTIONS: [
+      { label: "Shafi'i", value: 'shafii' },
+      { label: 'Hanafi', value: 'hanafi' },
+      { label: 'Maliki', value: 'maliki' },
+      { label: 'Hanbali', value: 'hanbali' },
+    ],
+    MadhhabSelectorSheet: MockMadhhabSelectorSheet,
+  };
+});
+
 jest.mock('../components/LocationSelector', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { View, Pressable, Text } = require('react-native');
@@ -17,13 +61,29 @@ jest.mock('../components/LocationSelector', () => {
         <View testID="location-selector-mock">
           <Pressable
             testID="location-selector-start"
-            onPress={() => onLocationSelect({ id: '1', type: 'city', name: 'London' })}
+            onPress={() =>
+              onLocationSelect({
+                id: '1',
+                type: 'city',
+                name: 'London',
+                lat: 51.5074,
+                lon: -0.1278,
+              })
+            }
           >
             <Text>Select Start</Text>
           </Pressable>
           <Pressable
             testID="location-selector-dest"
-            onPress={() => onLocationSelect({ id: '2', type: 'city', name: 'Manchester' })}
+            onPress={() =>
+              onLocationSelect({
+                id: '2',
+                type: 'city',
+                name: 'Manchester',
+                lat: 53.4808,
+                lon: -2.2426,
+              })
+            }
           >
             <Text>Select Dest</Text>
           </Pressable>
