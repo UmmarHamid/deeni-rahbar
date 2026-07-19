@@ -20,7 +20,7 @@ const tabs = [
   },
 ] as const;
 
-export default function TabLayout() {
+const TabLayout = () => {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
 
@@ -63,4 +63,6 @@ export default function TabLayout() {
       </View>
     </View>
   );
-}
+};
+
+export default TabLayout;

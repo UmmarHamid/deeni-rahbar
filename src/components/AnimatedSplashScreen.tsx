@@ -13,7 +13,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 
 import { tokens } from '@/theme';
 
-export function AnimatedSplashScreen() {
+export const AnimatedSplashScreen = () => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -191,4 +191,4 @@ export function AnimatedSplashScreen() {
       </View>
     </Animated.View>
   );
-}
+};

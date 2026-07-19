@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { tokens } from '@/theme';
 
-export default function QasrLayout() {
+const QasrLayout = () => {
   return (
     <Stack
       screenOptions={{
@@ -13,4 +13,6 @@ export default function QasrLayout() {
       <Stack.Screen name="result" />
     </Stack>
   );
-}
+};
+
+export default QasrLayout;

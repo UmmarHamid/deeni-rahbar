@@ -3,11 +3,11 @@ import { ArrowLeft } from 'lucide-react-native';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { tokens } from '@/theme';
-import { qasrCopy } from '@/modules/qasr/constants/copy';
+import { QASR_CONTENT } from '@/modules/qasr/constants';
 import { QasrEligibilityForm } from '@/modules/qasr/forms/QasrEligibilityForm';
+import { tokens } from '@/theme';
 
-export function QasrScreen() {
+export const QasrScreen = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -45,10 +45,10 @@ export function QasrScreen() {
         <View className="px-4 pt-6">
           <QasrEligibilityForm />
           <Text className="mt-4 text-center text-caption text-content-secondary dark:text-dark-content-secondary">
-            {qasrCopy.disclaimer}
+            {QASR_CONTENT.disclaimer}
           </Text>
         </View>
       </ScrollView>
     </View>
   );
-}
+};

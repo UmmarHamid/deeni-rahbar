@@ -1,4 +1,4 @@
-export const qasrCopy = {
+export const QASR_CONTENT = {
   title: 'Qasr Travel Prayer',
   description:
     'A guided estimate for whether a journey should be reviewed for shortening four-rakah prayers.',

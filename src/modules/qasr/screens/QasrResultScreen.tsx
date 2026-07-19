@@ -24,7 +24,7 @@ import { PrayerAdjustmentRow } from '../components/PrayerAdjustmentRow';
 import { estimateQasrEligibility } from '../engine/qasr.engine';
 import { useQasrStore } from '../state/qasr.store';
 
-export function QasrResultScreen() {
+export const QasrResultScreen = () => {
   const router = useRouter();
   const { lastInput, lastResult, setCalculation } = useQasrStore();
   const [modalVisible, setModalVisible] = useState(false);
@@ -315,4 +315,4 @@ export function QasrResultScreen() {
       />
     </SafeAreaView>
   );
-}
+};

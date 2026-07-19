@@ -1,5 +1,7 @@
 import { HomeScreen } from '@/modules/home/screens/HomeScreen';
 
-export default function HomeRoute() {
+const HomeRoute = () => {
   return <HomeScreen />;
-}
+};
+
+export default HomeRoute;

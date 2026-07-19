@@ -30,7 +30,7 @@ const defaultValues: QasrEligibilityFormValues = {
   madhhab: 'hanafi', // default placeholder
 };
 
-export function QasrEligibilityForm() {
+export const QasrEligibilityForm = () => {
   const router = useRouter();
   const [isMadhhabModalOpen, setIsMadhhabModalOpen] = useState(false);
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
@@ -82,7 +82,7 @@ export function QasrEligibilityForm() {
           }
           const currentLocation = await Location.getCurrentPositionAsync({});
           coords = { lat: currentLocation.coords.latitude, lon: currentLocation.coords.longitude };
-        } catch (error) {
+        } catch {
           Alert.alert(
             'Location Error',
             'Unable to fetch your current location. Please try searching instead.'
@@ -331,4 +331,4 @@ export function QasrEligibilityForm() {
       />
     </View>
   );
-}
+};

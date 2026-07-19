@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
 
-export default function NotFoundScreen() {
+const NotFoundScreen = () => {
   return (
     <>
       <Stack.Screen options={{ title: 'Not Found' }} />
@@ -20,4 +20,6 @@ export default function NotFoundScreen() {
       </Screen>
     </>
   );
-}
+};
+
+export default NotFoundScreen;

@@ -4,7 +4,7 @@ import { Screen } from '@/components/Screen';
 import { qurbaniCopy } from '@/modules/qurbani/constants/copy';
 import { QurbaniEligibilityForm } from '@/modules/qurbani/forms/QurbaniEligibilityForm';
 
-export function QurbaniScreen() {
+export const QurbaniScreen = () => {
   return (
     <Screen>
       <View className="gap-5">
@@ -19,4 +19,4 @@ export function QurbaniScreen() {
       </View>
     </Screen>
   );
-}
+};

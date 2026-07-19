@@ -6,7 +6,7 @@ type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
 }>;
 
-export function Screen({ children, scroll = true }: ScreenProps) {
+export const Screen = ({ children, scroll = true }: ScreenProps) => {
   if (!scroll) {
     return (
       <SafeAreaView className="flex-1 bg-main">
@@ -22,4 +22,4 @@ export function Screen({ children, scroll = true }: ScreenProps) {
       </ScrollView>
     </SafeAreaView>
   );
-}
+};

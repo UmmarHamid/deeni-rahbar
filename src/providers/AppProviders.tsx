@@ -6,7 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { queryClient } from '@/queries/queryClient';
 
-export function AppProviders({ children }: PropsWithChildren) {
+export const AppProviders = ({ children }: PropsWithChildren) => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
@@ -16,4 +16,4 @@ export function AppProviders({ children }: PropsWithChildren) {
       </QueryClientProvider>
     </GestureHandlerRootView>
   );
-}
+};

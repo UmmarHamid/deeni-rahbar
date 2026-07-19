@@ -12,14 +12,14 @@ interface PrayerAdjustmentRowProps {
   hasBorder?: boolean;
 }
 
-export function PrayerAdjustmentRow({
+export const PrayerAdjustmentRow = ({
   prayerName,
   icon: Icon,
   iconColor,
   rakat,
   isShortened,
   hasBorder = true,
-}: PrayerAdjustmentRowProps) {
+}: PrayerAdjustmentRowProps) => {
   return (
     <View
       className={`flex-row items-center justify-between p-4 ${
@@ -48,4 +48,4 @@ export function PrayerAdjustmentRow({
       </View>
     </View>
   );
-}
+};

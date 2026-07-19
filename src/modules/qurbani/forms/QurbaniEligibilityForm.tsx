@@ -29,7 +29,7 @@ const fields: { name: FieldName; label: string }[] = [
   { name: 'nisabValue', label: 'Selected nisab value' },
 ];
 
-export function QurbaniEligibilityForm() {
+export const QurbaniEligibilityForm = () => {
   const [result, setResult] = useState<QurbaniEligibilityResult | null>(null);
   const {
     control,
@@ -83,4 +83,4 @@ export function QurbaniEligibilityForm() {
       ) : null}
     </View>
   );
-}
+};

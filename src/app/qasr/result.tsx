@@ -1,5 +1,7 @@
 import { QasrResultScreen } from '@/modules/qasr/screens/QasrResultScreen';
 
-export default function QasrResultRoute() {
+const QasrResultRoute = () => {
   return <QasrResultScreen />;
-}
+};
+
+export default QasrResultRoute;

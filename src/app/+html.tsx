@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export default function Root({ children }: { children: ReactNode }) {
+const Root = ({ children }: { children: ReactNode }) => {
   return (
     <html lang="en">
       <head>
@@ -13,7 +13,7 @@ export default function Root({ children }: { children: ReactNode }) {
       <body>{children}</body>
     </html>
   );
-}
+};
 
 const responsiveBackground = `
 html,
@@ -27,3 +27,5 @@ body {
   height: 100%;
   min-height: 100%;
 }`;
+
+export default Root;

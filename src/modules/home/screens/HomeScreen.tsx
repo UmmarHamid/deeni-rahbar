@@ -13,7 +13,7 @@ interface ModuleCardProps {
   href: any; // Using any to avoid strict typed routing errors for routes that don't exist yet
 }
 
-function SoftModuleCard({ title, subtitle, icon: Icon, href }: ModuleCardProps) {
+const SoftModuleCard = ({ title, subtitle, icon: Icon, href }: ModuleCardProps) => {
   const scale = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => {
@@ -61,9 +61,9 @@ function SoftModuleCard({ title, subtitle, icon: Icon, href }: ModuleCardProps) 
       </Pressable>
     </Link>
   );
-}
+};
 
-export function HomeScreen() {
+export const HomeScreen = () => {
   return (
     <Screen>
       <View className="gap-6 pt-2">
@@ -119,4 +119,4 @@ export function HomeScreen() {
       </View>
     </Screen>
   );
-}
+};

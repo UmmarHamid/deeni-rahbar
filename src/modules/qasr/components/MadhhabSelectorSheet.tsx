@@ -20,7 +20,7 @@ export type MadhhabSelectorSheetProps = {
   showActions?: boolean;
 };
 
-export function MadhhabSelectorSheet({
+export const MadhhabSelectorSheet = ({
   visible,
   selectedMadhhab,
   onSelect,
@@ -29,7 +29,7 @@ export function MadhhabSelectorSheet({
   description,
   actionLabel = 'Select',
   showActions = false,
-}: MadhhabSelectorSheetProps) {
+}: MadhhabSelectorSheetProps) => {
   const insets = useSafeAreaInsets();
   const [tempValue, setTempValue] = useState(selectedMadhhab);
 
@@ -136,4 +136,4 @@ export function MadhhabSelectorSheet({
       </View>
     </Modal>
   );
-}
+};
