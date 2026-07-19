@@ -8,7 +8,7 @@ import { queryClient } from '@/queries/queryClient';
 
 export const AppProviders = ({ children }: PropsWithChildren) => {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView className="flex-1">
       <QueryClientProvider client={queryClient}>
         <BottomSheetModalProvider>
           <SafeAreaProvider>{children}</SafeAreaProvider>

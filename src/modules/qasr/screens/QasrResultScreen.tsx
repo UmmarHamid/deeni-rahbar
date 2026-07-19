@@ -23,6 +23,7 @@ import { MadhhabSelectorSheet, MADHHAB_OPTIONS } from '../components/MadhhabSele
 import { PrayerAdjustmentRow } from '../components/PrayerAdjustmentRow';
 import { estimateQasrEligibility } from '../engine/qasr.engine';
 import { useQasrStore } from '../state/qasr.store';
+import { tokens } from '@/theme';
 
 export const QasrResultScreen = () => {
   const router = useRouter();
@@ -193,35 +194,35 @@ export const QasrResultScreen = () => {
             <PrayerAdjustmentRow
               prayerName="Fajr"
               icon={Sunrise}
-              iconColor="#FB923C"
+              iconColor={tokens.colors.semantic.warning}
               rakat="2 Rak'ah"
               isShortened={false}
             />
             <PrayerAdjustmentRow
               prayerName="Dhuhr"
               icon={Sun}
-              iconColor="#EAB308"
+              iconColor={tokens.colors.accent.saffronGold}
               rakat={isEligible ? "2 Rak'ah" : "4 Rak'ah"}
               isShortened={isEligible}
             />
             <PrayerAdjustmentRow
               prayerName="Asr"
               icon={Sun}
-              iconColor="#CA8A04"
+              iconColor={tokens.colors.accent.saffronGold}
               rakat={isEligible ? "2 Rak'ah" : "4 Rak'ah"}
               isShortened={isEligible}
             />
             <PrayerAdjustmentRow
               prayerName="Maghrib"
               icon={Sunset}
-              iconColor="#F97316"
+              iconColor={tokens.colors.accent.copperRose}
               rakat="3 Rak'ah"
               isShortened={false}
             />
             <PrayerAdjustmentRow
               prayerName="Isha"
               icon={Moon}
-              iconColor="#818CF8"
+              iconColor={tokens.colors.accent.softIndigo}
               rakat={isEligible ? "2 Rak'ah" : "4 Rak'ah"}
               isShortened={isEligible}
               hasBorder={false}

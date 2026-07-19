@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, useColorScheme } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetBackdrop,
@@ -15,6 +15,7 @@ import {
   ChevronRight,
 } from 'lucide-react-native';
 import { useLocationSearch, LocationResult } from '../queries/useLocationSearch';
+import { tokens } from '@/theme';
 
 interface LocationSelectorProps {
   bottomSheetModalRef: React.RefObject<BottomSheetModal | null>;
@@ -27,6 +28,8 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
   bottomSheetModalRef,
   onLocationSelect,
 }) => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const snapPoints = useMemo(() => ['50%', '90%'], []);
@@ -47,10 +50,13 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
         appearsOnIndex={0}
         disappearsOnIndex={-1}
         pressBehavior="close"
-        style={[props.style, { backgroundColor: 'rgba(20, 27, 43, 0.4)' }]}
+        style={[
+          props.style,
+          { backgroundColor: isDark ? 'rgba(0, 0, 0, 0.7)' : 'rgba(20, 27, 43, 0.4)' },
+        ]}
       />
     ),
-    []
+    [isDark]
   );
 
   const handleSelectLocation = (location: LocationResult) => {
@@ -69,15 +75,25 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
       index={1}
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: '#ffffff', borderRadius: 24 }}
-      handleIndicatorStyle={{ backgroundColor: '#bdc9c6', opacity: 0.5, width: 48, height: 6 }}
+      backgroundStyle={{
+        backgroundColor: isDark ? tokens.colors.dark.bgSurface : tokens.colors.light.bgSurface,
+        borderRadius: 24,
+      }}
+      handleIndicatorStyle={{
+        backgroundColor: isDark
+          ? tokens.colors.dark.borderDefault
+          : tokens.colors.light.borderDefault,
+        opacity: 0.5,
+        width: 48,
+        height: 6,
+      }}
     >
       <View className="flex-1 bg-white pb-6">
         {/* Sheet Header */}
         <View className="px-4 pb-4">
           <View className="flex-row items-start gap-4 mb-2">
             <View className="text-primary-container p-1">
-              <MapPin size={28} color="#005c55" strokeWidth={2} />
+              <MapPin size={28} color={tokens.colors.primary.deepTeal} strokeWidth={2} />
             </View>
             <View className="flex-1">
               <Text className="font-title-sm text-[22px] font-semibold text-primary mb-1">
@@ -94,18 +110,30 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
         <View className="px-4 mb-4">
           <View className="relative flex-row items-center bg-surface-container-low rounded-lg h-14">
             <View className="absolute left-4 z-10">
-              <Search size={24} color="#6e7977" />
+              <Search
+                size={24}
+                color={
+                  isDark ? tokens.colors.dark.textSecondary : tokens.colors.light.textSecondary
+                }
+              />
             </View>
             <BottomSheetTextInput
               className="flex-1 h-14 pl-12 pr-12 text-[16px] text-on-surface font-body-md"
               placeholder="Search city, village, town or area..."
-              placeholderTextColor="#6e7977"
+              placeholderTextColor={
+                isDark ? tokens.colors.dark.textSecondary : tokens.colors.light.textSecondary
+              }
               value={searchQuery}
               onChangeText={setSearchQuery}
             />
             <View className="absolute right-4 z-10">
               <TouchableOpacity>
-                <SlidersHorizontal size={24} color="#6e7977" />
+                <SlidersHorizontal
+                  size={24}
+                  color={
+                    isDark ? tokens.colors.dark.textSecondary : tokens.colors.light.textSecondary
+                  }
+                />
               </TouchableOpacity>
             </View>
           </View>
@@ -118,12 +146,12 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
             className="w-full flex-row items-center justify-between p-4 bg-secondary-container/10 border border-secondary-container/30 rounded-lg active:scale-98 transition-all"
           >
             <View className="flex-row items-center gap-4">
-              <Navigation size={24} color="#006b5f" strokeWidth={2.5} />
+              <Navigation size={24} color={tokens.colors.primary.deepTeal} strokeWidth={2.5} />
               <Text className="font-body-md text-[16px] text-secondary font-semibold">
                 Use Current Location
               </Text>
             </View>
-            <ChevronRight size={24} color="#006b5f" />
+            <ChevronRight size={24} color={tokens.colors.primary.deepTeal} />
           </TouchableOpacity>
         </View>
 
@@ -140,7 +168,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
               </Text>
               {isLoading || isDebouncing ? (
                 <View className="py-4 flex items-center justify-center">
-                  <ActivityIndicator color="#005c55" />
+                  <ActivityIndicator color={tokens.colors.primary.deepTeal} />
                 </View>
               ) : searchResults && searchResults.length > 0 ? (
                 <View className="space-y-1">
@@ -152,7 +180,14 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
                     >
                       <View className="flex-row items-center gap-4">
                         <View className="w-10 h-10 rounded-full bg-surface-container items-center justify-center">
-                          <MapPin size={20} color="#6e7977" />
+                          <MapPin
+                            size={20}
+                            color={
+                              isDark
+                                ? tokens.colors.dark.textSecondary
+                                : tokens.colors.light.textSecondary
+                            }
+                          />
                         </View>
                         <View className="flex-1 pr-4">
                           <Text
@@ -166,7 +201,14 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
                           </Text>
                         </View>
                       </View>
-                      <ChevronRight size={24} color="#bdc9c6" />
+                      <ChevronRight
+                        size={24}
+                        color={
+                          isDark
+                            ? tokens.colors.dark.borderDefault
+                            : tokens.colors.light.borderDefault
+                        }
+                      />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -185,7 +227,10 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
 
           {/* Footer Security Note */}
           <View className="flex-row items-center justify-center gap-2 py-4 mt-2">
-            <Lock size={16} color="#6e7977" />
+            <Lock
+              size={16}
+              color={isDark ? tokens.colors.dark.textSecondary : tokens.colors.light.textSecondary}
+            />
             <Text className="text-[14px] text-outline-variant">
               Your location is private and secure
             </Text>

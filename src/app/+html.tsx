@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { tokens } from '@/theme';
 
 const Root = ({ children }: { children: ReactNode }) => {
   return (
@@ -18,7 +19,7 @@ const Root = ({ children }: { children: ReactNode }) => {
 const responsiveBackground = `
 html,
 body {
-  background-color: #F6F8FA;
+  background-color: ${tokens.colors.light.bgMain};
   height: 100%;
   min-height: 100%;
   overflow: hidden;

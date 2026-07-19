@@ -48,7 +48,7 @@ const SoftModuleCard = ({ title, subtitle, icon: Icon, href }: ModuleCardProps) 
             },
           ]}
         >
-          <View className="h-12 w-12 items-center justify-center rounded-full bg-[#EAF2F2]">
+          <View className="h-12 w-12 items-center justify-center rounded-full bg-surface-variant dark:bg-dark-surface-variant">
             <Icon color={tokens.colors.primary.deepTeal} size={24} />
           </View>
           <View>

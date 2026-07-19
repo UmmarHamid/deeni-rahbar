@@ -51,7 +51,7 @@ const RootLayout = () => {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View className="flex-1">
       <RootLayoutNav />
       {!splashAnimationComplete && <AnimatedSplashScreen />}
     </View>
