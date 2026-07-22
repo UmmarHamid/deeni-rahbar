@@ -275,9 +275,9 @@ export const QasrEligibilityForm = () => {
                 <Minus color={tokens.colors.light.textSecondary} size={24} />
               </Pressable>
 
-              <View className="items-center justify-center min-w-[80px]">
+              <View className="flex-1 items-center justify-center px-4">
                 <TextInput
-                  className="text-h1 font-bold text-content-primary dark:text-dark-content-primary p-0  m-0 text-center"
+                  className="w-full text-center text-h1 font-bold text-content-primary dark:text-dark-content-primary p-0 m-0"
                   keyboardType="number-pad"
                   value={value !== undefined && value !== null ? String(value) : ''}
                   onChangeText={val => {
