@@ -73,7 +73,6 @@ export function estimateQasrEligibility(input: QasrEligibilityInput): QasrEligib
     reviewNotes.push(
       `Traveling from ${input.startingLocation} to ${input.destination}. Qasr typically starts after leaving the city boundary.`
     );
-
     reviewNotes.push(
       "Qasr applies only to the 4-Rak'ah prayers (Dhuhr, Asr, Isha), which are shortened to 2. Maghrib (3 Rak'ahs) and Fajr (2 Rak'ahs) never change (Shaikh Zahoor Ahmad Malik)."
     );

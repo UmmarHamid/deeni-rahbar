@@ -2,11 +2,12 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { distance } from '@turf/distance';
 import { point } from '@turf/helpers';
+import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { BookOpen, Calendar, ChevronDown, MapPin, Minus, Plus } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 
 import { tokens } from '@/theme';
 import { LocationSelector } from '../components/LocationSelector';
@@ -39,10 +40,6 @@ export const QasrEligibilityForm = () => {
 
   const [startCoords, setStartCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [destCoords, setDestCoords] = useState<{ lat: number; lon: number } | null>(null);
-  const [locationDetails, setLocationDetails] = useState<{
-    startingLocation?: string;
-    destination?: string;
-  }>({});
 
   const {
     control,
@@ -72,19 +69,51 @@ export const QasrEligibilityForm = () => {
     }
   }, [startCoords, destCoords, setValue]);
 
-  const handleLocationSelect = async (location: LocationResult) => {
+  const handleLocationSelect = async (location: LocationResult | { type: 'current_location' }) => {
     if (activeLocationField) {
-      const currentActiveField = activeLocationField;
-      const valueName = location.name;
-      const coords = { lat: location.lat, lon: location.lon };
+      let valueName = '';
+      let coords = null;
 
-      setValue(currentActiveField, valueName, { shouldValidate: true });
-      setLocationDetails(prev => ({
-        ...prev,
-        [currentActiveField]: location.subtitle,
-      }));
+      if ('type' in location && location.type === 'current_location') {
+        valueName = 'Current Location';
+        try {
+          const { status } = await Location.requestForegroundPermissionsAsync();
+          if (status !== 'granted') {
+            Alert.alert('Permission Denied', 'Allow location access to use your current location.');
+            return;
+          }
+          const currentLocation = await Location.getCurrentPositionAsync({});
+          coords = { lat: currentLocation.coords.latitude, lon: currentLocation.coords.longitude };
 
-      if (currentActiveField === 'startingLocation') {
+          try {
+            const geocode = await Location.reverseGeocodeAsync({
+              latitude: coords.lat,
+              longitude: coords.lon,
+            });
+            if (geocode && geocode.length > 0) {
+              const place = geocode[0];
+              valueName =
+                place.city || place.subregion || place.region || place.name || 'Current Location';
+            }
+          } catch {
+            // Silently fall back to 'Current Location' - Android emulators often fail here
+          }
+        } catch {
+          Alert.alert(
+            'Location Error',
+            'Unable to fetch your current location. Please try searching instead.'
+          );
+          return;
+        }
+      } else {
+        const locResult = location as LocationResult;
+        valueName = locResult.name;
+        coords = { lat: locResult.lat, lon: locResult.lon };
+      }
+
+      setValue(activeLocationField, valueName, { shouldValidate: true });
+
+      if (activeLocationField === 'startingLocation') {
         setStartCoords(coords);
       } else {
         setDestCoords(coords);
@@ -128,25 +157,20 @@ export const QasrEligibilityForm = () => {
                 control={control}
                 name="startingLocation"
                 render={({ field: { value } }) => (
-                  <View className="min-h-[56px] py-3 justify-center rounded-lg border border-line bg-main px-4 pr-12 dark:border-dark-line dark:bg-dark-main">
+                  <View className="h-14 justify-center rounded-lg border border-line bg-main px-4 pr-12 dark:border-dark-line dark:bg-dark-main">
                     <Text
                       className={`text-body ${
                         value
-                          ? 'text-content-primary dark:text-dark-content-primary font-medium'
+                          ? 'text-content-primary dark:text-dark-content-primary'
                           : 'text-content-secondary dark:text-dark-content-secondary'
                       }`}
                     >
                       {value || 'e.g., Srinagar'}
                     </Text>
-                    {value && locationDetails.startingLocation && (
-                      <Text className="text-caption text-content-secondary dark:text-dark-content-secondary mt-1">
-                        {locationDetails.startingLocation}
-                      </Text>
-                    )}
                   </View>
                 )}
               />
-              <View className="absolute right-4 flex-row items-center gap-2" pointerEvents="none">
+              <View className="absolute right-4" pointerEvents="none">
                 <MapPin color={tokens.colors.light.textSecondary} size={20} />
               </View>
             </Pressable>
@@ -168,25 +192,20 @@ export const QasrEligibilityForm = () => {
                 control={control}
                 name="destination"
                 render={({ field: { value } }) => (
-                  <View className="min-h-[56px] py-3 justify-center rounded-lg border border-line bg-main px-4 pr-12 dark:border-dark-line dark:bg-dark-main">
+                  <View className="h-14 justify-center rounded-lg border border-line bg-main px-4 pr-12 dark:border-dark-line dark:bg-dark-main">
                     <Text
                       className={`text-body ${
                         value
-                          ? 'text-content-primary dark:text-dark-content-primary font-medium'
+                          ? 'text-content-primary dark:text-dark-content-primary'
                           : 'text-content-secondary dark:text-dark-content-secondary'
                       }`}
                     >
-                      {value || 'e.g., Khrew'}
+                      {value || 'e.g., Islamabad'}
                     </Text>
-                    {value && locationDetails.destination && (
-                      <Text className="text-caption text-content-secondary dark:text-dark-content-secondary mt-1">
-                        {locationDetails.destination}
-                      </Text>
-                    )}
                   </View>
                 )}
               />
-              <View className="absolute right-4 flex-row items-center gap-2" pointerEvents="none">
+              <View className="absolute right-4" pointerEvents="none">
                 <MapPin color={tokens.colors.light.textSecondary} size={20} />
               </View>
             </Pressable>

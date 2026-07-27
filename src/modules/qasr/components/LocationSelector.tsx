@@ -1,3 +1,4 @@
+import * as Location from 'expo-location';
 import { tokens } from '@/theme';
 import {
   BottomSheetBackdrop,
@@ -22,12 +23,13 @@ import {
   useColorScheme,
   View,
 } from 'react-native';
-import { useCurrentLocation } from '../queries/useCurrentLocation';
 import { LocationResult, useLocationSearch } from '../queries/useLocationSearch';
 
 interface LocationSelectorProps {
   bottomSheetModalRef: React.RefObject<BottomSheetModal | null>;
-  onLocationSelect: (location: LocationResult) => void | Promise<void>;
+  onLocationSelect: (
+    location: LocationResult | { type: 'current_location' }
+  ) => void | Promise<void>;
   activeField: 'startingLocation' | 'destination' | null;
 }
 
@@ -45,8 +47,42 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const snapPoints = useMemo(() => ['60%', '90%'], []);
   const [isOpen, setIsOpen] = useState(false);
-  const { data: currentLocation, isLoading: isCurrentLocationLoading } = useCurrentLocation(isOpen);
-  const currentLocationName = currentLocation?.name;
+  const [currentLocationName, setCurrentLocationName] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+
+    let isMounted = true;
+    const fetchLocationName = async () => {
+      try {
+        const { status } = await Location.getForegroundPermissionsAsync();
+        if (status === 'granted') {
+          const location = await Location.getCurrentPositionAsync({
+            accuracy: Location.Accuracy.Lowest,
+          });
+          const geocode = await Location.reverseGeocodeAsync({
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          });
+          if (isMounted && geocode && geocode.length > 0) {
+            const place = geocode[0];
+            const name = place.city || place.subregion || place.region || place.name;
+            if (name) {
+              setCurrentLocationName(name);
+            }
+          }
+        }
+      } catch {
+        // silently fail
+      }
+    };
+    fetchLocationName();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen]);
+
   React.useEffect(() => {
     if (!isOpen) return;
     const backAction = () => {
@@ -94,10 +130,8 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
   };
 
   const handleUseCurrentLocation = () => {
-    if (currentLocation) {
-      onLocationSelect(currentLocation);
-      bottomSheetModalRef.current?.dismiss();
-    }
+    onLocationSelect({ type: 'current_location' });
+    bottomSheetModalRef.current?.dismiss();
   };
 
   return (
@@ -109,7 +143,6 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
       onChange={index => setIsOpen(index >= 0)}
       backgroundStyle={{
         borderRadius: 24,
-        backgroundColor: isDark ? tokens.colors.dark.bgSurface : tokens.colors.light.bgSurface,
       }}
       handleIndicatorStyle={{
         backgroundColor: isDark
@@ -120,18 +153,18 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
         height: 6,
       }}
     >
-      <View className="flex-1 bg-surface dark:bg-dark-surface pb-6">
+      <View className="flex-1 bg-white pb-6">
         {/* Sheet Header */}
         <View className="px-4 pb-4">
           <View className="flex-row items-start gap-4 mb-2">
-            <View className="p-1">
+            <View className="text-primary-container p-1">
               <MapPin size={28} color={tokens.colors.primary.deepTeal} strokeWidth={2} />
             </View>
             <View className="flex-1">
-              <Text className="font-title-sm text-[22px] font-semibold text-content-primary dark:text-dark-content-primary mb-1">
+              <Text className="font-title-sm text-[22px] font-semibold text-primary mb-1">
                 Select Location
               </Text>
-              <Text className="font-caption text-[14px] text-content-secondary dark:text-dark-content-secondary leading-relaxed">
+              <Text className="font-caption text-[14px] text-on-surface-variant leading-relaxed">
                 Choose your origin or destination to calculate the correct travel ruling.
               </Text>
             </View>
@@ -140,7 +173,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
 
         {/* Search Section */}
         <View className="px-4 mb-4">
-          <View className="relative flex-row items-center bg-main dark:bg-dark-main border border-line dark:border-dark-line rounded-lg h-14">
+          <View className="relative flex-row items-center bg-surface-container-low rounded-lg h-14">
             <View className="absolute left-4 z-10">
               <Search
                 size={24}
@@ -150,13 +183,12 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
               />
             </View>
             <BottomSheetTextInput
-              key={activeField || 'default-search'}
-              className="flex-1 h-14 pl-12 pr-12 text-[16px] text-content-primary dark:text-dark-content-primary font-body-md"
+              className="flex-1 h-14 pl-12 pr-12 text-[16px] text-on-surface font-body-md"
               placeholder="Search city, village, town or area..."
               placeholderTextColor={
                 isDark ? tokens.colors.dark.textSecondary : tokens.colors.light.textSecondary
               }
-              defaultValue={searchQuery}
+              value={searchQuery}
               onChangeText={handleSearchChange}
             />
             <View className="absolute right-4 z-10">
@@ -176,29 +208,18 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
         <View className="px-4 mb-8">
           <TouchableOpacity
             onPress={handleUseCurrentLocation}
-            className="w-full flex-row items-center justify-between p-4 bg-main dark:bg-dark-main border border-line dark:border-dark-line rounded-lg active:scale-98 transition-all"
+            className="w-full flex-row items-center justify-between p-4 bg-secondary-container/10 border border-secondary-container/30 rounded-lg active:scale-98 transition-all"
           >
             <View className="flex-row items-center gap-4">
               <Navigation size={24} color={tokens.colors.primary.deepTeal} strokeWidth={2.5} />
-              <View className="flex-1 pr-2">
-                <Text className="font-body-md text-[16px] text-content-primary dark:text-dark-content-primary font-semibold">
+              <View>
+                <Text className="font-body-md text-[16px] text-secondary font-semibold">
                   Use Current Location
                 </Text>
-                {isCurrentLocationLoading ? (
-                  <ActivityIndicator
-                    size="small"
-                    color={tokens.colors.primary.deepTeal}
-                    style={{ marginTop: 2, alignSelf: 'flex-start' }}
-                  />
-                ) : (
-                  currentLocationName && (
-                    <Text
-                      className="font-body-sm text-[13px] text-content-secondary dark:text-dark-content-secondary mt-0.5"
-                      numberOfLines={2}
-                    >
-                      {currentLocation?.subtitle || currentLocation?.region}
-                    </Text>
-                  )
+                {currentLocationName && (
+                  <Text className="font-body-sm text-[13px] text-on-surface-variant mt-0.5">
+                    {currentLocationName}
+                  </Text>
                 )}
               </View>
             </View>
@@ -214,12 +235,12 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
           {/* Search Results */}
           {searchQuery.trim().length >= 2 ? (
             <View className="mb-8">
-              <Text className="text-[12px] font-bold tracking-wider text-content-secondary dark:text-dark-content-secondary uppercase mb-3">
+              <Text className="text-[12px] font-bold tracking-wider text-outline uppercase mb-3">
                 Search Results
               </Text>
               {isLoading || isDebouncing ? (
                 <View className="py-4 flex items-center justify-center">
-                  <ActivityIndicator size={'large'} color={tokens.colors.primary.deepTeal} />
+                  <ActivityIndicator color={tokens.colors.primary.deepTeal} />
                 </View>
               ) : searchResults && searchResults.length > 0 ? (
                 <View className="space-y-1">
@@ -227,10 +248,10 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
                     <TouchableOpacity
                       key={result.id}
                       onPress={() => handleSelectLocation(result)}
-                      className="px-4 py-4 border-b border-line dark:border-dark-line bg-surface dark:bg-dark-surface active:bg-main dark:active:bg-dark-main"
+                      className="flex-row items-center justify-between p-3 -mx-3 rounded-xl active:bg-surface-container"
                     >
                       <View className="flex-row items-center gap-4">
-                        <View className="w-10 h-10 rounded-full bg-main dark:bg-dark-main items-center justify-center">
+                        <View className="w-10 h-10 rounded-full bg-surface-container items-center justify-center">
                           <MapPin
                             size={20}
                             color={
@@ -242,39 +263,34 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
                         </View>
                         <View className="flex-1 pr-4">
                           <Text
-                            className="font-body-md text-[16px] text-content-primary dark:text-dark-content-primary font-medium"
+                            className="font-body-md text-[16px] text-on-surface font-medium"
                             numberOfLines={1}
                           >
                             {result.name}
                           </Text>
-                          <Text
-                            className="text-[13px] text-content-secondary dark:text-dark-content-secondary mt-0.5"
-                            numberOfLines={2}
-                          >
-                            {result.subtitle || result.region}
+                          <Text className="text-[13px] text-on-surface-variant" numberOfLines={1}>
+                            {result.region}
                           </Text>
                         </View>
-                        <ChevronRight
-                          size={24}
-                          color={
-                            isDark
-                              ? tokens.colors.dark.borderDefault
-                              : tokens.colors.light.borderDefault
-                          }
-                        />
                       </View>
+                      <ChevronRight
+                        size={24}
+                        color={
+                          isDark
+                            ? tokens.colors.dark.borderDefault
+                            : tokens.colors.light.borderDefault
+                        }
+                      />
                     </TouchableOpacity>
                   ))}
                 </View>
               ) : (
-                <Text className="text-content-secondary dark:text-dark-content-secondary text-center py-4">
-                  No results found.
-                </Text>
+                <Text className="text-on-surface-variant text-center py-4">No results found.</Text>
               )}
             </View>
           ) : (
             <View className="mb-8 items-center justify-center pt-8">
-              <Text className="text-[14px] text-content-secondary dark:text-dark-content-secondary text-center px-8">
+              <Text className="text-[14px] text-on-surface-variant text-center px-8">
                 Search for a city, village, or area to fetch locations, or use your current
                 location.
               </Text>
@@ -287,7 +303,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
               size={16}
               color={isDark ? tokens.colors.dark.textSecondary : tokens.colors.light.textSecondary}
             />
-            <Text className="text-[14px] text-content-secondary dark:text-dark-content-secondary">
+            <Text className="text-[14px] text-outline-variant">
               Your location is private and secure
             </Text>
           </View>

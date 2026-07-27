@@ -6,11 +6,6 @@ import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useLocationSearch } from '../queries/useLocationSearch';
-import { useCurrentLocation } from '../queries/useCurrentLocation';
-
-jest.mock('../queries/useCurrentLocation', () => ({
-  useCurrentLocation: jest.fn(),
-}));
 
 jest.mock('lucide-react-native', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -91,11 +86,7 @@ const TestWrapper = ({
 describe('LocationSelector', () => {
   beforeEach(() => {
     (useLocationSearch as jest.Mock).mockReturnValue({
-      data: undefined,
-      isLoading: false,
-    });
-    (useCurrentLocation as jest.Mock).mockReturnValue({
-      data: undefined,
+      data: [],
       isLoading: false,
     });
   });
@@ -127,20 +118,6 @@ describe('LocationSelector', () => {
   it('handles "Use Current Location" press', async () => {
     const mockOnLocationSelect = jest.fn();
 
-    const mockCurrentLocation = {
-      id: 'current_location',
-      name: 'Khrew',
-      displayName: 'Khrew, J&K',
-      region: 'J&K',
-      lat: 34.01,
-      lon: 75.0,
-    };
-
-    (useCurrentLocation as jest.Mock).mockReturnValue({
-      data: mockCurrentLocation,
-      isLoading: false,
-    });
-
     const Wrapper = () => {
       const bottomSheetModalRef = useRef<BottomSheetModal>(null);
       return (
@@ -160,7 +137,7 @@ describe('LocationSelector', () => {
 
     await fireEvent.press(getByText('Use Current Location'));
 
-    expect(mockOnLocationSelect).toHaveBeenCalledWith(mockCurrentLocation);
+    expect(mockOnLocationSelect).toHaveBeenCalledWith({ type: 'current_location' });
   });
 
   it('shows search results when query is entered and results are fetched', async () => {
