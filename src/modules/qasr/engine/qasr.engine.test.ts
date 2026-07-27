@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { estimateQasrEligibility } from './qasr.engine';
 import { QasrEligibilityInput } from '../schemas/qasr.schema';
+import { estimateQasrEligibility } from './qasr.engine';
 
 describe('estimateQasrEligibility', () => {
   describe('Hanafi School', () => {
@@ -120,6 +120,87 @@ describe('estimateQasrEligibility', () => {
       expect(hanbaliResult.isLikelyTravelerCase).toBe(false);
       expect(hanbaliResult.reviewNotes).toContain(
         'Intended stay makes the person a resident according to the Hanbali school.'
+      );
+    });
+  });
+
+  describe('Salafi School', () => {
+    const baseSalafi: Omit<QasrEligibilityInput, 'intendedStayDays' | 'oneWayDistanceKm'> = {
+      startingLocation: 'London',
+      destination: 'Manchester',
+      madhhab: 'salafi',
+    };
+
+    it('marks eligible for >= 80km and <= 4 days stay (standard)', () => {
+      const result = estimateQasrEligibility({
+        ...baseSalafi,
+        oneWayDistanceKm: 80,
+        intendedStayDays: 4,
+      });
+
+      expect(result.isLikelyTravelerCase).toBe(true);
+      expect(result.reasons).toContain(
+        'Journey distance meets the Specific Distance View threshold of 4 Burud (~80–85 km or 48 miles) based on Bulugh al-Maram (practice of Ibn Umar and Ibn Abbas).'
+      );
+      expect(result.reasons).toContain(
+        'Intended stay of 4 days is within the standard 4-day fixed-stay threshold (based on the Farewell Hajj).'
+      );
+    });
+
+    it('marks eligible for >= 80km and between 5 and 19 days stay (evidential variance)', () => {
+      const result = estimateQasrEligibility({
+        ...baseSalafi,
+        oneWayDistanceKm: 80,
+        intendedStayDays: 19,
+      });
+
+      expect(result.isLikelyTravelerCase).toBe(true);
+      expect(result.reasons).toContain(
+        "Intended stay of 19 days is within the 19-day evidential variance (based on Ibn Abbas's narration in Bulugh al-Maram during the Conquest of Makkah) if there is no intention of permanent residency."
+      );
+    });
+
+    it('marks eligible for < 80km under Customary View (Urf) but notes it in reviewNotes', () => {
+      const result = estimateQasrEligibility({
+        ...baseSalafi,
+        oneWayDistanceKm: 50,
+        intendedStayDays: 3,
+      });
+
+      expect(result.isLikelyTravelerCase).toBe(true);
+      expect(result.reviewNotes).toContain(
+        "Journey distance is below the Specific Distance View threshold (~80 km / 48 miles). However, under the Customary View (Urf), any journey culturally recognized as Safar qualifies for Qasr once you leave the city's residential borders."
+      );
+    });
+
+    it('marks ineligible if stay is 20 days or more', () => {
+      const result = estimateQasrEligibility({
+        ...baseSalafi,
+        oneWayDistanceKm: 80,
+        intendedStayDays: 20,
+      });
+
+      expect(result.isLikelyTravelerCase).toBe(false);
+      expect(result.reviewNotes).toContain(
+        'Intended stay of 20 days exceeds the 19-day traveler threshold. You must pray full prayers (Tamam) upon arrival unless your return date is unpredictable (indefinite stay) and you are in a constant state of transition.'
+      );
+    });
+
+    it('includes Shaikh Zahoor Malik rules, congregation rules, and combination concession in reviewNotes', () => {
+      const result = estimateQasrEligibility({
+        ...baseSalafi,
+        oneWayDistanceKm: 85,
+        intendedStayDays: 2,
+      });
+
+      expect(result.reviewNotes).toContain(
+        "Qasr applies only to the 4-Rak'ah prayers (Dhuhr, Asr, Isha), which are shortened to 2. Maghrib (3 Rak'ahs) and Fajr (2 Rak'ahs) never change (Shaikh Zahoor Ahmad Malik)."
+      );
+      expect(result.reviewNotes).toContain(
+        "Congregation rules: If praying behind a local resident (Muqeem) Imam, you must pray the full 4 Rak'ahs. If leading resident prayers, pray 2 Rak'ahs, perform Salam, and let residents finish their remaining 2 Rak'ahs independently."
+      );
+      expect(result.reviewNotes).toContain(
+        'Concession & Combination: Qasr is a charity (Sadaqah) from Allah that must be accepted. Combining prayers (Dhuhr with Asr, Maghrib with Isha) is permitted to eliminate hardship on travel days.'
       );
     });
   });

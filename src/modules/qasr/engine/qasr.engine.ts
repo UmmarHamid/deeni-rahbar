@@ -23,6 +23,11 @@ export function getMadhhabConfig(madhhab: string): QasrMethodologyConfig {
         minimumTravelDistanceKm: 81,
         residentStayThresholdDays: 4,
       };
+    case 'salafi':
+      return {
+        minimumTravelDistanceKm: 80,
+        residentStayThresholdDays: 19,
+      };
     case 'maliki':
     case 'hanbali':
     default:
@@ -34,6 +39,49 @@ export function getMadhhabConfig(madhhab: string): QasrMethodologyConfig {
 }
 
 export function estimateQasrEligibility(input: QasrEligibilityInput): QasrEligibilityResult {
+  if (input.madhhab === 'salafi') {
+    const reasons: string[] = [];
+    const reviewNotes: string[] = [];
+
+    const isDistanceEligible = input.oneWayDistanceKm >= 80;
+    const isDurationEligible = input.intendedStayDays <= 19;
+
+    if (isDistanceEligible) {
+      reasons.push(
+        `Journey distance meets the Specific Distance View threshold of 4 Burud (~80–85 km or 48 miles) based on Bulugh al-Maram (practice of Ibn Umar and Ibn Abbas).`
+      );
+    } else {
+      reviewNotes.push(
+        `Journey distance is below the Specific Distance View threshold (~80 km / 48 miles). However, under the Customary View (Urf), any journey culturally recognized as Safar qualifies for Qasr once you leave the city's residential borders.`
+      );
+    }
+
+    if (input.intendedStayDays <= 4) {
+      reasons.push(
+        `Intended stay of ${input.intendedStayDays} days is within the standard 4-day fixed-stay threshold (based on the Farewell Hajj).`
+      );
+    } else if (input.intendedStayDays <= 19) {
+      reasons.push(
+        `Intended stay of ${input.intendedStayDays} days is within the 19-day evidential variance (based on Ibn Abbas's narration in Bulugh al-Maram during the Conquest of Makkah) if there is no intention of permanent residency.`
+      );
+    } else {
+      reviewNotes.push(
+        `Intended stay of ${input.intendedStayDays} days exceeds the 19-day traveler threshold. You must pray full prayers (Tamam) upon arrival unless your return date is unpredictable (indefinite stay) and you are in a constant state of transition.`
+      );
+    }
+
+    reviewNotes.push(
+      `Traveling from ${input.startingLocation} to ${input.destination}. Qasr typically starts after leaving the city boundary.`
+    );
+
+    return {
+      isLikelyTravelerCase:
+        (isDistanceEligible || input.oneWayDistanceKm > 0) && isDurationEligible,
+      reasons,
+      reviewNotes,
+    };
+  }
+
   const config = getMadhhabConfig(input.madhhab);
   const reasons: string[] = [];
   const reviewNotes: string[] = [];

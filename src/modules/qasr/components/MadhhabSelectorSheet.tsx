@@ -1,14 +1,15 @@
-import React, { useCallback, useState, forwardRef, useEffect } from 'react';
-import { Pressable, Text, View, useColorScheme, BackHandler } from 'react-native';
-import { BottomSheetModal, BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
-import { Check } from 'lucide-react-native';
 import { tokens } from '@/theme';
+import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { Check } from 'lucide-react-native';
+import { forwardRef, useCallback, useEffect, useState } from 'react';
+import { BackHandler, Pressable, Text, View, useColorScheme } from 'react-native';
 
 export const MADHHAB_OPTIONS = [
   { label: "Shafi'i", value: 'shafii' },
   { label: 'Hanafi', value: 'hanafi' },
   { label: 'Maliki', value: 'maliki' },
   { label: 'Hanbali', value: 'hanbali' },
+  { label: 'Salafi', value: 'salafi' },
 ] as const;
 
 export type MadhhabSelectorSheetProps = {
