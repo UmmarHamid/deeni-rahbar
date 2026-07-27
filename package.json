@@ -93,6 +93,7 @@
     "test": "yarn test:run",
     "test:components": "jest",
     "test:logic": "vitest run",
+    "test:storybook": "vitest run -c vitest.storybook.config.ts",
     "test:run": "yarn test:logic && yarn test:components",
     "prepare": "husky",
     "storybook:ios": "cross-env STORYBOOK_ENABLED=true expo run:ios",
