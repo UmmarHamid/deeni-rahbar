@@ -73,6 +73,15 @@ export function estimateQasrEligibility(input: QasrEligibilityInput): QasrEligib
     reviewNotes.push(
       `Traveling from ${input.startingLocation} to ${input.destination}. Qasr typically starts after leaving the city boundary.`
     );
+    reviewNotes.push(
+      "Qasr applies only to the 4-Rak'ah prayers (Dhuhr, Asr, Isha), which are shortened to 2. Maghrib (3 Rak'ahs) and Fajr (2 Rak'ahs) never change (Shaikh Zahoor Ahmad Malik)."
+    );
+    reviewNotes.push(
+      "Congregation rules: If praying behind a local resident (Muqeem) Imam, you must pray the full 4 Rak'ahs. If leading resident prayers, pray 2 Rak'ahs, perform Salam, and let residents finish their remaining 2 Rak'ahs independently."
+    );
+    reviewNotes.push(
+      'Concession & Combination: Qasr is a charity (Sadaqah) from Allah that must be accepted. Combining prayers (Dhuhr with Asr, Maghrib with Isha) is permitted to eliminate hardship on travel days.'
+    );
 
     reviewNotes.push(
       "Qasr applies only to the 4-Rak'ah prayers (Dhuhr, Asr, Isha), which are shortened to 2. Maghrib (3 Rak'ahs) and Fajr (2 Rak'ahs) never change (Shaikh Zahoor Ahmad Malik)."
