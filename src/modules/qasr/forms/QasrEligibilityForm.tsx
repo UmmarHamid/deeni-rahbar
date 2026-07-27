@@ -350,7 +350,7 @@ export const QasrEligibilityForm = () => {
         ref={madhhabSheetRef}
         selectedMadhhab={selectedMadhhab}
         onSelect={madhhab => {
-          setValue('madhhab', madhhab as 'hanafi' | 'shafii' | 'maliki' | 'hanbali');
+          setValue('madhhab', madhhab as 'hanafi' | 'shafii' | 'maliki' | 'hanbali' | 'salafi');
         }}
       />
 

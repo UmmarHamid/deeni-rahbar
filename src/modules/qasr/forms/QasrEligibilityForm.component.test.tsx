@@ -47,6 +47,7 @@ jest.mock('../components/MadhhabSelectorSheet', () => {
       { label: 'Hanafi', value: 'hanafi' },
       { label: 'Maliki', value: 'maliki' },
       { label: 'Hanbali', value: 'hanbali' },
+      { label: 'Salafi', value: 'salafi' },
     ],
     MadhhabSelectorSheet: MockMadhhabSelectorSheet,
   };
