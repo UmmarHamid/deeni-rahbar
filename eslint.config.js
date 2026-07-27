@@ -1,6 +1,3 @@
-// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
-const storybook = require('eslint-plugin-storybook');
-
 const expoConfig = require('eslint-config-expo/flat');
 const prettierPlugin = require('eslint-plugin-prettier');
 const prettierConfig = require('eslint-config-prettier');
@@ -10,7 +7,6 @@ const tsPlugin = expoTsConfig ? expoTsConfig.plugins['@typescript-eslint'] : nul
 
 module.exports = [
   ...expoConfig,
-  ...storybook.configs['flat/recommended'],
   {
     plugins: {
       prettier: prettierPlugin,
@@ -26,8 +22,7 @@ module.exports = [
           printWidth: 100,
           tabWidth: 2,
           bracketSpacing: true,
-          arrowParens: 'avoid',
-          endOfLine: 'auto',
+          arrowParens: 'avoid'
         },
       ],
       'react/react-in-jsx-scope': 'off',
