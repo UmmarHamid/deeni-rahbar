@@ -39,6 +39,7 @@ module.exports = [
       'expo-env.d.ts',
       'babel.config.js',
       'metro.config.js',
+      '.rnstorybook/*',
     ],
   },
 ];

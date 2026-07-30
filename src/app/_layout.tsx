@@ -1,4 +1,5 @@
 import '@/styles/global.css';
+import StorybookUI from '../../.rnstorybook';
 import { useFonts } from 'expo-font';
 import { Slot, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -52,7 +53,7 @@ const RootLayout = () => {
 
   return (
     <View className="flex-1">
-      <RootLayoutNav />
+      {process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true' ? <StorybookUI /> : <RootLayoutNav />}
       {!splashAnimationComplete && <AnimatedSplashScreen />}
     </View>
   );
