@@ -68,7 +68,12 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
     }
   };
 
-  const { data: searchResults, isLoading } = useLocationSearch(debouncedQuery);
+  const {
+    data: searchResults,
+    isLoading,
+    isError: isSearchError,
+    error: searchError,
+  } = useLocationSearch(debouncedQuery);
 
   const isDebouncing = searchQuery !== debouncedQuery;
 
@@ -265,6 +270,17 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
                       </View>
                     </TouchableOpacity>
                   ))}
+                </View>
+              ) : isSearchError ? (
+                <View className="py-6 px-4 bg-semantic-error/10 border border-semantic-error/20 rounded-lg items-center">
+                  <Text className="text-[14px] font-semibold text-semantic-error mb-1">
+                    Failed to load locations
+                  </Text>
+                  <Text className="text-[13px] text-semantic-error/80 text-center">
+                    {searchError instanceof Error
+                      ? searchError.message
+                      : 'Please check your internet connection or API key and try again.'}
+                  </Text>
                 </View>
               ) : (
                 <Text className="text-content-secondary dark:text-dark-content-secondary text-center py-4">
