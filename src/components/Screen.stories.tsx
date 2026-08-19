@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Text, View } from 'react-native';
-import { Screen } from '../../src/components/Screen';
+import { Screen } from './Screen';
 
 const meta = {
   title: 'Components/Screen',

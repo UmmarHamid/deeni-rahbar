@@ -14,14 +14,8 @@ import {
   SlidersHorizontal,
 } from 'lucide-react-native';
 import React, { useCallback, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  BackHandler,
-  Text,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { BackHandler, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { Loader } from '@/components/Loader';
 import { useCurrentLocation } from '../queries/useCurrentLocation';
 import { LocationResult, useLocationSearch } from '../queries/useLocationSearch';
 
@@ -185,11 +179,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
                   Use Current Location
                 </Text>
                 {isCurrentLocationLoading ? (
-                  <ActivityIndicator
-                    size="small"
-                    color={tokens.colors.primary.deepTeal}
-                    style={{ marginTop: 2, alignSelf: 'flex-start' }}
-                  />
+                  <Loader size="small" style={{ marginTop: 2, alignSelf: 'flex-start' }} />
                 ) : (
                   currentLocationName && (
                     <Text
@@ -219,7 +209,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
               </Text>
               {isLoading || isDebouncing ? (
                 <View className="py-4 flex items-center justify-center">
-                  <ActivityIndicator size={'large'} color={tokens.colors.primary.deepTeal} />
+                  <Loader size={'large'} />
                 </View>
               ) : searchResults && searchResults.length > 0 ? (
                 <View className="space-y-1">
