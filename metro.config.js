@@ -7,4 +7,4 @@ const { withNativeWind } = require('nativewind/metro');
 
 const config = getDefaultConfig(__dirname);
 
-module.exports = withStorybook(withNativeWind(config, { input: './src/styles/global.css' }));
+module.exports = withNativeWind(withStorybook(config), { input: './src/styles/global.css' });
