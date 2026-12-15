@@ -145,12 +145,7 @@ export const mapOlaReverseGeocodeResult = (
   const cityOrLocality = getAddressComponentByPriority(components, ['locality']);
 
   const name =
-    specificPlace ||
-    first.name?.trim() ||
-    tehsilOrArea ||
-    district ||
-    state ||
-    'Current Location';
+    specificPlace || first.name?.trim() || tehsilOrArea || district || state || 'Current Location';
   const region = state;
 
   const subtitleParts = [

@@ -31,11 +31,7 @@ const fetchCurrentLocation = async (): Promise<LocationResult | null> => {
 
       if (response.ok) {
         const data = await response.json();
-        const mapped = mapOlaReverseGeocodeResult(
-          data.geocoding_results || data.results,
-          lat,
-          lon
-        );
+        const mapped = mapOlaReverseGeocodeResult(data.geocoding_results || data.results, lat, lon);
         if (mapped) {
           return mapped;
         }
