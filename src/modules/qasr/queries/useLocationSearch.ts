@@ -1,5 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { qasrQueryKeys } from './index';
+import {
+  buildOlaAutocompleteUrl,
+  getOlaHttpErrorMessage,
+  getOlaMapsApiKey,
+  mapOlaPredictions,
+  MIN_SEARCH_QUERY_LENGTH,
+  normalizeSearchQuery,
+  shouldRetryLocationQuery,
+} from '../utils/olaMaps';
 
 export interface LocationResult {
   id: string;
@@ -11,72 +20,36 @@ export interface LocationResult {
   lon: number;
 }
 
-const searchLocations = async (query: string): Promise<LocationResult[]> => {
-  if (!query || query.trim().length < 2) return [];
+const searchLocations = async (query: string, signal?: AbortSignal): Promise<LocationResult[]> => {
+  const normalized = normalizeSearchQuery(query);
+  if (normalized.length < MIN_SEARCH_QUERY_LENGTH) return [];
 
-  // Using Geoapify Autocomplete API
-  const response = await fetch(
-    `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
-      query
-    )}&apiKey=${process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY}&limit=5&filter=countrycode:in`
-  );
+  const apiKey = getOlaMapsApiKey();
+  if (!apiKey) {
+    throw new Error(
+      'Location search is not configured. Add EXPO_PUBLIC_OLA_MAPS_API_KEY to .env.local (and CI/CD secrets) and restart Expo.'
+    );
+  }
+
+  const response = await fetch(buildOlaAutocompleteUrl(normalized, apiKey), { signal });
 
   if (!response.ok) {
-    throw new Error('Network response was not ok');
+    throw new Error(getOlaHttpErrorMessage(response.status));
   }
 
   const data = await response.json();
-
-  return (data.features || []).map((feature: any) => {
-    const props = feature.properties || {};
-
-    const name =
-      props.city ||
-      props.town ||
-      props.village ||
-      props.suburb ||
-      props.name ||
-      props.address_line1 ||
-      'Unknown Location';
-
-    const region = props.state || '';
-
-    const parts = [
-      props.county_district,
-      props.county,
-      props.state_district,
-      props.state,
-      props.postcode,
-      // props.country
-    ].filter(Boolean);
-    const uniqueParts = [...new Set(parts)];
-
-    const latStr = props.lat ? props.lat.toFixed(4) : '';
-    const lonStr = props.lon ? props.lon.toFixed(4) : '';
-    const hasTownName = !!(props.city || props.town || props.village || props.suburb || props.name);
-    const coordsStr = !hasTownName && latStr && lonStr ? `${latStr}, ${lonStr}` : '';
-
-    const subtitle = [uniqueParts.join(', '), coordsStr].filter(Boolean).join(' • ');
-
-    const displayName = props.formatted || `${name}${region ? `, ${region}` : ''}`;
-
-    return {
-      id: props.place_id || Math.random().toString(),
-      name: name,
-      displayName: displayName,
-      subtitle: subtitle,
-      region: region,
-      lat: props.lat,
-      lon: props.lon,
-    };
-  });
+  return mapOlaPredictions(data.predictions);
 };
 
 export const useLocationSearch = (query: string) => {
+  const normalized = normalizeSearchQuery(query);
+
   return useQuery({
-    queryKey: qasrQueryKeys.search(query),
-    queryFn: () => searchLocations(query),
-    enabled: query.trim().length >= 2,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    queryKey: qasrQueryKeys.search(normalized),
+    queryFn: ({ signal }) => searchLocations(normalized, signal),
+    enabled: normalized.length >= MIN_SEARCH_QUERY_LENGTH,
+    staleTime: 1000 * 60 * 30, // 30 minutes - places rarely change
+    gcTime: 1000 * 60 * 60, // Keep cached for 1 hour
+    retry: shouldRetryLocationQuery,
   });
 };

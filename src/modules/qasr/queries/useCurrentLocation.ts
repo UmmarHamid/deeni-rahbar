@@ -2,6 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { qasrQueryKeys } from './index';
 import { LocationResult } from './useLocationSearch';
+import {
+  buildOlaReverseGeocodeUrl,
+  getOlaMapsApiKey,
+  mapOlaReverseGeocodeResult,
+  shouldRetryLocationQuery,
+} from '../utils/olaMaps';
 
 const fetchCurrentLocation = async (): Promise<LocationResult | null> => {
   const { status } = await Location.requestForegroundPermissionsAsync();
@@ -17,59 +23,22 @@ const fetchCurrentLocation = async (): Promise<LocationResult | null> => {
   const lat = location.coords.latitude;
   const lon = location.coords.longitude;
 
-  // Try Geoapify Reverse Geocoding first for better accuracy and parity with manual search
-  try {
-    const response = await fetch(
-      `https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${lon}&apiKey=${process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY}`
-    );
+  // Try Ola Maps Reverse Geocoding first for parity with manual search
+  const apiKey = getOlaMapsApiKey();
+  if (apiKey) {
+    try {
+      const response = await fetch(buildOlaReverseGeocodeUrl(lat, lon, apiKey));
 
-    if (response.ok) {
-      const data = await response.json();
-      if (data.features && data.features.length > 0) {
-        const props = data.features[0].properties || {};
-        const name =
-          props.city ||
-          props.town ||
-          props.village ||
-          props.suburb ||
-          props.name ||
-          'Current Location';
-        const region = props.state || '';
-
-        const parts = [
-          props.county_district,
-          props.county,
-          props.state_district,
-          props.state,
-          props.postcode,
-        ].filter(Boolean);
-        const uniqueParts = [...new Set(parts)];
-
-        const latStr = lat ? lat.toFixed(4) : '';
-        const lonStr = lon ? lon.toFixed(4) : '';
-        const hasTownName = !!(
-          props.city ||
-          props.town ||
-          props.village ||
-          props.suburb ||
-          props.name
-        );
-        const coordsStr = !hasTownName && latStr && lonStr ? `${latStr}, ${lonStr}` : '';
-
-        const subtitle = [uniqueParts.join(', '), coordsStr].filter(Boolean).join(' • ');
-        return {
-          id: 'current_location',
-          name,
-          displayName: `${name}${region ? `, ${region}` : ''}`,
-          subtitle,
-          region,
-          lat,
-          lon,
-        };
+      if (response.ok) {
+        const data = await response.json();
+        const mapped = mapOlaReverseGeocodeResult(data.geocoding_results || data.results, lat, lon);
+        if (mapped) {
+          return mapped;
+        }
       }
+    } catch {
+      // Ola Maps failed, silently fallback to native reverse geocoding
     }
-  } catch {
-    // Geoapify failed, silently fallback to native reverse geocoding
   }
 
   // Fallback to Expo's native reverse geocoding
@@ -132,6 +101,8 @@ export const useCurrentLocation = (enabled: boolean = false) => {
     queryKey: [...qasrQueryKeys.all, 'currentLocation'],
     queryFn: fetchCurrentLocation,
     enabled,
-    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+    staleTime: 1000 * 60 * 15, // Cache for 15 minutes
+    gcTime: 1000 * 60 * 30,
+    retry: shouldRetryLocationQuery,
   });
 };

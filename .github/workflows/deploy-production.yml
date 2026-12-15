@@ -30,3 +30,5 @@ jobs:
 
       - name: Publish Production Update
         run: eas update --auto --channel production
+        env:
+          EXPO_PUBLIC_OLA_MAPS_API_KEY: ${{ secrets.EXPO_PUBLIC_OLA_MAPS_API_KEY }}

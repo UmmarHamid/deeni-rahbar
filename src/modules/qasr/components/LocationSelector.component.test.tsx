@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from 'react';
+import { Keyboard } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { LocationSelector } from './LocationSelector';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -90,6 +91,7 @@ const TestWrapper = ({
 
 describe('LocationSelector', () => {
   beforeEach(() => {
+    jest.restoreAllMocks();
     (useLocationSearch as jest.Mock).mockReturnValue({
       data: undefined,
       isLoading: false,
@@ -116,11 +118,14 @@ describe('LocationSelector', () => {
       );
     };
 
-    const { getByText } = await render(<Wrapper />);
+    const { getByText, getByTestId } = await render(<Wrapper />);
 
     await waitFor(() => {
       expect(getByText('Select Location')).toBeTruthy();
       expect(getByText('Use Current Location')).toBeTruthy();
+      expect(getByTestId('location-results-scroll-view').props.keyboardShouldPersistTaps).toBe(
+        'handled'
+      );
     });
   });
 
@@ -154,12 +159,15 @@ describe('LocationSelector', () => {
       );
     };
 
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss').mockImplementation(jest.fn());
+
     const { getByText } = await render(<Wrapper />);
 
     await waitFor(() => expect(getByText('Use Current Location')).toBeTruthy());
 
     await fireEvent.press(getByText('Use Current Location'));
 
+    expect(dismissSpy).toHaveBeenCalledTimes(1);
     expect(mockOnLocationSelect).toHaveBeenCalledWith(mockCurrentLocation);
   });
 
@@ -193,6 +201,8 @@ describe('LocationSelector', () => {
       );
     };
 
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss').mockImplementation(jest.fn());
+
     const { getByPlaceholderText, getByText } = await render(<Wrapper />);
 
     const searchInput = getByPlaceholderText('Search city, village, town or area...');
@@ -208,6 +218,7 @@ describe('LocationSelector', () => {
 
     await fireEvent.press(getByText('London'));
 
+    expect(dismissSpy).toHaveBeenCalledTimes(1);
     expect(mockOnLocationSelect).toHaveBeenCalledWith(expect.objectContaining({ name: 'London' }));
   });
 });
