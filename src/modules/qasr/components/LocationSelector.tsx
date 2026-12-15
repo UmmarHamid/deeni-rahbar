@@ -24,6 +24,7 @@ import {
 } from 'react-native';
 import { useCurrentLocation } from '../queries/useCurrentLocation';
 import { LocationResult, useLocationSearch } from '../queries/useLocationSearch';
+import { MIN_SEARCH_QUERY_LENGTH } from '../utils/olaMaps';
 
 interface LocationSelectorProps {
   bottomSheetModalRef: React.RefObject<BottomSheetModal | null>;
@@ -45,7 +46,13 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const snapPoints = useMemo(() => ['60%', '90%'], []);
   const [isOpen, setIsOpen] = useState(false);
-  const { data: currentLocation, isLoading: isCurrentLocationLoading } = useCurrentLocation(isOpen);
+  const {
+    data: currentLocation,
+    isFetching: isCurrentLocationLoading,
+    isError: isCurrentLocationError,
+    error: currentLocationError,
+    refetch: refetchCurrentLocation,
+  } = useCurrentLocation(false);
   const currentLocationName = currentLocation?.name;
   React.useEffect(() => {
     if (!isOpen) return;
@@ -98,9 +105,16 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
     bottomSheetModalRef.current?.dismiss();
   };
 
-  const handleUseCurrentLocation = () => {
+  const handleUseCurrentLocation = async () => {
     if (currentLocation) {
       onLocationSelect(currentLocation);
+      bottomSheetModalRef.current?.dismiss();
+      return;
+    }
+
+    const result = await refetchCurrentLocation?.();
+    if (result?.data) {
+      onLocationSelect(result.data);
       bottomSheetModalRef.current?.dismiss();
     }
   };
@@ -181,9 +195,10 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
         <View className="px-4 mb-8">
           <TouchableOpacity
             onPress={handleUseCurrentLocation}
+            disabled={isCurrentLocationLoading}
             className="w-full flex-row items-center justify-between p-4 bg-main dark:bg-dark-main border border-line dark:border-dark-line rounded-lg active:scale-98 transition-all"
           >
-            <View className="flex-row items-center gap-4">
+            <View className="flex-row items-center gap-4 flex-1">
               <Navigation size={24} color={tokens.colors.primary.deepTeal} strokeWidth={2.5} />
               <View className="flex-1 pr-2">
                 <Text className="font-body-md text-[16px] text-content-primary dark:text-dark-content-primary font-semibold">
@@ -195,6 +210,15 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
                     color={tokens.colors.primary.deepTeal}
                     style={{ marginTop: 2, alignSelf: 'flex-start' }}
                   />
+                ) : isCurrentLocationError ? (
+                  <Text
+                    className="font-body-sm text-[13px] text-semantic-error mt-0.5"
+                    numberOfLines={2}
+                  >
+                    {currentLocationError instanceof Error
+                      ? currentLocationError.message
+                      : 'Unable to fetch current location.'}
+                  </Text>
                 ) : (
                   currentLocationName && (
                     <Text
@@ -217,7 +241,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
           showsVerticalScrollIndicator={false}
         >
           {/* Search Results */}
-          {searchQuery.trim().length >= 2 ? (
+          {searchQuery.trim().length >= MIN_SEARCH_QUERY_LENGTH ? (
             <View className="mb-8">
               <Text className="text-[12px] font-bold tracking-wider text-content-secondary dark:text-dark-content-secondary uppercase mb-3">
                 Search Results
@@ -291,8 +315,8 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
           ) : (
             <View className="mb-8 items-center justify-center pt-8">
               <Text className="text-[14px] text-content-secondary dark:text-dark-content-secondary text-center px-8">
-                Search for a city, village, or area to fetch locations, or use your current
-                location.
+                Type at least {MIN_SEARCH_QUERY_LENGTH} characters to search for a city, village, or
+                area, or use your current location.
               </Text>
             </View>
           )}
