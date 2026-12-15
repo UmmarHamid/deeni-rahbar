@@ -17,6 +17,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   BackHandler,
+  Keyboard,
   Text,
   TouchableOpacity,
   useColorScheme,
@@ -101,11 +102,13 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
   );
 
   const handleSelectLocation = (location: LocationResult) => {
+    Keyboard.dismiss();
     onLocationSelect(location);
     bottomSheetModalRef.current?.dismiss();
   };
 
   const handleUseCurrentLocation = async () => {
+    Keyboard.dismiss();
     if (currentLocation) {
       onLocationSelect(currentLocation);
       bottomSheetModalRef.current?.dismiss();
@@ -237,6 +240,8 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
 
         {/* Scrollable Content */}
         <BottomSheetScrollView
+          testID="location-results-scroll-view"
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
         >
