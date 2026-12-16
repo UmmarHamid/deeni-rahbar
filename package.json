@@ -84,7 +84,7 @@
     "test:logic": "vitest run",
     "test:run": "yarn test:logic && yarn test:components",
     "prepare": "husky",
-    "storybook": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start",
+    "storybook:start": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start",
     "storybook:ios": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED=true expo run:ios",
     "storybook:android": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED=true expo run:android"
   },
