@@ -4,7 +4,7 @@ Deeni Rahbar is a mobile-first Islamic utility app built with Expo and React Nat
 
 ## Tech Stack
 
-- **Runtime:** Expo SDK 57, React Native 0.86, React 19
+- **Runtime:** Expo SDK 58, React Native 0.88, React 19
 - **Routing:** Expo Router
 - **Language:** TypeScript
 - **Package manager:** Yarn v4

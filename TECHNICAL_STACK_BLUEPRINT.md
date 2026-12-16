@@ -60,8 +60,8 @@ Future modules can follow the same self-contained folder pattern.
 
 ### Current Stack
 
-- **Framework:** Expo SDK 57
-- **Runtime:** React Native 0.86
+- **Framework:** Expo SDK 58
+- **Runtime:** React Native 0.88
 - **React:** React 19
 - **Language:** TypeScript
 - **Routing:** Expo Router
