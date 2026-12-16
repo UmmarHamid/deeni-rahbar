@@ -49,6 +49,18 @@ yarn install
 
 This repo uses Yarn v4 with `node_modules` linking. Prefer Yarn commands instead of npm commands so the lockfile stays consistent.
 
+### Environment Variables
+
+Location search uses Ola Maps via `EXPO_PUBLIC_OLA_MAPS_API_KEY`:
+
+- **Local dev & manual `eas update`:** Create `.env.local` in the repo root (gitignored via `.env*.local`):
+  ```env
+  EXPO_PUBLIC_OLA_MAPS_API_KEY=your_ola_maps_api_key
+  ```
+  Restart Expo (`yarn start -c`) after updating `.env.local`.
+- **GitHub Actions OTA updates:** Add `EXPO_PUBLIC_OLA_MAPS_API_KEY` in GitHub **Settings → Secrets and variables → Actions**.
+- **EAS Cloud native builds (`eas build`):** `.env.local` is gitignored, so add `EXPO_PUBLIC_OLA_MAPS_API_KEY` in **EAS Environment Variables** (Expo dashboard or `eas env:create`) for the `development`, `preview`, and `production` environments.
+
 ## Running The App
 
 Start the Expo development server:
@@ -127,7 +139,7 @@ Keep reusable code global only when at least two modules need it. Otherwise, kee
 
 ## Development Commands
 
-````bash
+```bash
 yarn start            # Start Expo
 yarn android          # Start Expo and open Android target
 yarn ios              # Start Expo and open iOS target
@@ -139,18 +151,9 @@ yarn typecheck        # Run TypeScript checks
 yarn test:logic       # Run Vitest logic tests
 yarn test:components  # Run React Native component tests
 yarn test:run         # Run logic and component tests
+```
 
-### EAS Deployment Commands
-
-```bash
-# Over-The-Air (OTA) Updates (JS/Asset changes only)
-eas update --channel preview --message "update message"
-eas update --channel production --message "update message"
-
-# Native Builds (Required when changing app.json or native modules)
-eas build --platform all --profile preview
-eas build --platform all --profile production
-````
+See [Deployment & CI/CD](#deployment--cicd) below for EAS native builds and OTA updates.
 
 ## Testing Strategy
 
@@ -189,26 +192,62 @@ The app uses **Expo Application Services (EAS)** for deployments and **GitHub Ac
 
 ### Manual Deployments (EAS CLI)
 
-Use **EAS Update** for Over-The-Air (OTA) updates when only JavaScript or assets are changed. OTA updates cannot install new native permissions or libraries.
+Install and sign in to EAS CLI once:
 
 ```bash
-# Preview Channel
-eas update --channel preview --message "Describe your changes"
-
-# Production Channel
-eas update --channel production --message "Describe your changes"
+npm install -g eas-cli
+eas login
 ```
 
-Use **EAS Build** to create new native binaries (TestFlight/APK). This is **REQUIRED** when you add a new Expo plugin, modify `app.json` permissions, or update the Expo SDK.
+#### When to use Native Builds vs. OTA Updates
+
+- **Native Build (`eas build`):** Required when upgrading the Expo SDK / React Native, adding or updating native libraries or Expo `plugins`, changing native settings in `app.json` (permissions, icon, splash, scheme, package ID), or bumping `version` in `app.json` (`runtimeVersion` uses `policy: "appVersion"`).
+- **OTA Update (`eas update`):** Use when only JavaScript/TypeScript code, styles, Metro-bundled assets, or `EXPO_PUBLIC_*` values change, and users already have a native build with the matching `app.json` `version`.
+
+#### Native Builds (`eas build`)
+
+Ensure `EXPO_PUBLIC_OLA_MAPS_API_KEY` is configured in EAS Environment Variables before running cloud builds:
 
 ```bash
-# Build for Preview (Test environments)
-eas build --platform android --profile preview
-eas build --platform ios --profile preview
+# Development client builds
+eas build --profile development --platform android
+eas build --profile development --platform ios
 
-# Build for Production (App Store / Play Store)
-eas build --platform android --profile production
-eas build --platform ios --profile production
+# Preview builds (internal QA, listens to the "preview" OTA channel)
+eas build --profile preview --platform android
+eas build --profile preview --platform ios
+eas build --profile preview --platform all
+
+# Production builds (App Store / Play Store, listens to the "production" OTA channel)
+eas build --profile production --platform android
+eas build --profile production --platform ios
+eas build --profile production --platform all
+```
+
+#### Over-The-Air Updates (`eas update`)
+
+When run locally, `eas update` bundles with your `.env.local` values:
+
+```bash
+# Development channel (for custom development client builds)
+eas update --channel development --message "Describe your changes"
+
+# Preview channel (also runs automatically on merge to main via GitHub Actions)
+eas update --channel preview --message "Describe your changes"
+
+# Production channel (or trigger the manual "Deploy Production" GitHub Action)
+eas update --channel production --message "Describe your changes"
+
+# Or auto-fill the branch and commit message from git
+eas update --auto --channel preview
+```
+
+#### Inspecting Builds & Updates
+
+```bash
+eas build:list
+eas channel:view preview
+eas update:list --branch preview
 ```
 
 ## Notes For Future Backend Work
