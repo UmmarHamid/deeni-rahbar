@@ -69,7 +69,7 @@ export const QurbaniEligibilityForm = () => {
 
       <Pressable
         className="min-h-12 items-center justify-center rounded-lg bg-primary-deep-teal px-md py-sm"
-        onPress={handleSubmit(values => setResult(calculateQurbaniEligibility(values)))}
+        onPress={() => handleSubmit(values => setResult(calculateQurbaniEligibility(values)))()}
       >
         <Text className="font-semibold text-white">Check eligibility</Text>
       </Pressable>

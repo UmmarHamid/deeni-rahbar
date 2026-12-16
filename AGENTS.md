@@ -18,12 +18,12 @@ Read these files before making meaningful changes:
 - `src/theme/index.ts` for current design tokens.
 - `tailwind.config.js` for NativeWind token names.
 
-Important: Expo changes often. This app uses Expo SDK 57. When touching Expo config, routing, Metro, native dependencies, or build behavior, consult the versioned Expo SDK 57 docs: `https://docs.expo.dev/versions/v57.0.0/`.
+Important: Expo changes often. This app uses Expo SDK 58. When touching Expo config, routing, Metro, native dependencies, or build behavior, consult the versioned Expo SDK 58 docs: `https://docs.expo.dev/versions/v58.0.0/`.
 
 ## Current Stack
 
-- Expo SDK 57
-- React Native 0.86
+- Expo SDK 58
+- React Native 0.88
 - React 19
 - TypeScript
 - Expo Router

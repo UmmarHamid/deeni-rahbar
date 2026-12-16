@@ -2,7 +2,7 @@
   "expo": {
     "name": "deeni-rahbar",
     "slug": "deeni-rahbar",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./src/assets/images/icon.png",
     "scheme": "deenirahbar",
@@ -43,7 +43,8 @@
         }
       ],
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true

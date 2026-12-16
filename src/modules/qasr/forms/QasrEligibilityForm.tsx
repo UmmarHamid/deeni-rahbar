@@ -321,7 +321,7 @@ export const QasrEligibilityForm = () => {
       {/* CTA */}
       <Pressable
         className="mt-4 h-14 w-full items-center justify-center rounded-full bg-primary-deep-teal shadow-md active:scale-95"
-        onPress={handleSubmit(onSubmit)}
+        onPress={() => handleSubmit(onSubmit)()}
         testID="qasr-submit"
       >
         <Text className="font-semibold text-white">Calculate Qasr Eligibility</Text>
